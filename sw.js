@@ -1,4 +1,4 @@
-const CACHE = 'relnback-v6';
+const CACHE = 'relnback-v7';
 const ASSETS = [
   './',
   'index.html',

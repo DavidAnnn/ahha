@@ -20,6 +20,7 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 </style>
 <title>관계형 N-Back</title>
+<meta name="claude:search" content="관계형 n-back 작업기억 연습과 3×3 관계 퍼즐을 하는 한국어 연습 도구입니다. 숫자·위치·화살표가 바뀐 양을 N번 전의 변화와 비교해 버튼을 누르고, 행렬 추론 퍼즐과 구조 유추 문제를 풉니다. 파란 강조색의 차분한 한 열 화면에 오늘의 세션, 기록 막대그래프, 규칙별 정답률, 연구 근거 목록이 있습니다. 듀얼 n-back, 브레인 트레이닝, 레이븐 행렬 추론과 비슷한 형식입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* Layout: one narrow column that moves between settings, trial and result. The stimulus card is the only large object; everything else stays quiet. */
@@ -231,11 +232,45 @@ button { font: inherit; color: inherit; }
 .pzopt.wrong { border: 2px solid var(--bad); }
 .pzexplain { font-size: 14px; min-height: 1.6em; }
 .pzlist { display: flex; flex-direction: column; gap: 6px; }
-#pzTimerRow { display: flex; flex-direction: column; gap: 6px; }
-.pzgrid.covered .pzcell { background: var(--soft); border-style: dashed; }
-.pzgrid.covered .pzcell svg { visibility: hidden; }
+.pzopt.sel { border: 2px solid var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pzcell.ans { border: 2px solid var(--good); }
+.pzopts.analog { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 380px); gap: 10px; }
+.pzopts.analog .pzopt { aspect-ratio: auto; padding: 6px; }
+.mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.mini span { display: block; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 6px; }
+.mini svg { display: block; width: 100%; height: 100%; }
+.pzconf { display: flex; flex-direction: column; gap: 8px; }
+.pzconf .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pzconf button { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+.pzconf button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pzdiag { font-size: 14px; background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+.pzwork { margin: 0; padding: 12px 14px; list-style: none; display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pzwork li:first-child { font-weight: 700; }
 
-@media (prefers-reduced-motion: reduce) { .btn, .match { transition: none; } .breath-circle { animation: none; } }
+/* Research options, rule stats, notes */
+.lab { display: flex; flex-direction: column; gap: 16px; }
+.labbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.rulestats { display: flex; flex-direction: column; gap: 8px; }
+.rulestats .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+.rulestats .r i { grid-column: 1 / -1; display: block; height: 4px; border-radius: 2px; background: var(--soft); overflow: hidden; }
+.rulestats .r i b { display: block; height: 100%; background: var(--accent); }
+.rulestats .r span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.research { border-top: 1px solid var(--line); padding-top: 6px; }
+.research summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.research summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.research ol { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.research li { display: flex; flex-direction: column; gap: 4px; }
+.research h3 { margin: 0; font-size: 15px; }
+.research p { font-size: 14px; }
+.research .lvl { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); }
+.research .src { font-size: 13px; color: var(--muted); }
+
+/* Quiet rest */
+.rest { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 0 12px; text-align: center; }
+.breath-circle.sigh { animation-name: sigh; }
+@keyframes sigh { 0% { transform: scale(1); } 30% { transform: scale(1.35); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) { .btn, .match { transition: none; } .breath-circle, .breath-circle.sigh { animation: none; } }
 </style>
 
 </head>
@@ -261,7 +296,11 @@ button { font: inherit; color: inherit; }
       </div>
       <label class="check" for="optBreath">
         <input type="checkbox" id="optBreath" checked>
-        <span>시작 전 호흡 30초<small>천천히 내쉬는 호흡이 긴장을 낮출 수는 있지만, 작업기억 수행을 높인다는 근거는 약합니다. 원하지 않으면 끄세요.</small></span>
+        <span><span id="breathLabel">시작 전 느린 호흡 30초</span><small>길게 내쉬는 호흡은 기분과 각성 조절에 도움이 된다는 연구가 있지만, 작업기억을 높인다는 근거는 없습니다. 방식과 길이는 아래 연구 기반 옵션에서 바꿉니다.</small></span>
+      </label>
+      <label class="check" for="optRest">
+        <input type="checkbox" id="optRest">
+        <span><span id="restLabel">끝나고 1분 조용히 쉬기</span><small>배운 직후 눈을 감고 쉬면 기억이 더 남는다는 메타분석이 있지만, 건강한 젊은 성인에서는 효과가 작았습니다. 연구에서 쉰 시간은 대개 10분 안팎이었습니다.</small></span>
       </label>
       <div class="actions">
         <button type="button" class="btn primary" id="btnSession">세션 시작</button>
@@ -346,16 +385,140 @@ button { font: inherit; color: inherit; }
       <button type="button" class="btn primary" id="btnStart">블록 시작</button>
     </form>
 
+    <p class="eyebrow">연구 기반 옵션</p>
+    <div class="lab" id="labOpts">
+      <div class="checks">
+        <label class="check" for="optConf">
+          <input type="checkbox" id="optConf" checked>
+          <span>퍼즐에서 확신도 묻기<small>답을 고른 뒤 얼마나 확신하는지 고릅니다. 확신했는데 틀린 문제는 따로 표시하고, 그 규칙을 다음 세트에 더 자주 냅니다.</small></span>
+        </label>
+        <label class="check" for="optExp">
+          <input type="checkbox" id="optExp">
+          <span>자기 실험: 확신도 묻기가 내 퍼즐 성적을 바꾸는지<small>켜면 퍼즐 세트마다 확신도를 묻는 조건과 묻지 않는 조건이 무작위로 번갈아 정해지고, 기록에 두 조건의 정답률 차이가 나옵니다.</small></span>
+        </label>
+        <label class="check" for="optLure">
+          <input type="checkbox" id="optLure">
+          <span>n-back 미끼 시행 늘리기<small>N번 전이 아니라 N−1번 전이나 N+1번 전의 변화와 같은 시도를 일부러 섞습니다. 꺼 두어도 우연히 생긴 미끼에 속은 비율은 결과에 나옵니다.</small></span>
+        </label>
+      </div>
+      <fieldset>
+        <legend>준비 호흡 방식</legend>
+        <div class="seg">
+          <label><input type="radio" name="bpat" id="bpat-slow" value="slow" checked><span>느린 호흡</span></label>
+          <label><input type="radio" name="bpat" id="bpat-sigh" value="sigh"><span>주기적 한숨</span></label>
+        </div>
+        <p class="hint" id="bpatDesc"></p>
+      </fieldset>
+      <fieldset>
+        <legend>준비 호흡 길이</legend>
+        <div class="seg">
+          <label><input type="radio" name="blen" id="blen-30" value="30" checked><span>30초</span></label>
+          <label><input type="radio" name="blen" id="blen-60" value="60"><span>1분</span></label>
+          <label><input type="radio" name="blen" id="blen-300" value="300"><span>5분</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>세션 후 휴식 길이</legend>
+        <div class="seg">
+          <label><input type="radio" name="rlen" id="rlen-60" value="60" checked><span>1분</span></label>
+          <label><input type="radio" name="rlen" id="rlen-300" value="300"><span>5분</span></label>
+          <label><input type="radio" name="rlen" id="rlen-600" value="600"><span>10분</span></label>
+        </div>
+      </fieldset>
+    </div>
+
     <div class="history" id="records" hidden>
       <h2>내 기록</h2>
       <p class="rec-sum" id="recSummary"></p>
       <div class="chart" id="recChart" role="img" aria-label=""></div>
       <p class="hint">막대는 최근 블록의 정확도, 아래 숫자는 그때의 N입니다.</p>
       <ul id="historyList"></ul>
+      <div class="labbox" id="pzStatsBox" hidden>
+        <p class="chtitle">퍼즐 규칙별 정답률</p>
+        <div class="rulestats" id="pzStats"></div>
+        <p class="hint">최근 결과에 더 무게를 둡니다. 틀린 비율이 높거나 며칠 안 나온 규칙일수록 다음 세트에 더 자주 나옵니다.</p>
+      </div>
+      <div class="labbox" id="metaBox" hidden>
+        <p class="chtitle">확신도</p>
+        <p id="metaSummary"></p>
+      </div>
+      <div class="labbox" id="expBox" hidden>
+        <p class="chtitle">자기 실험: 확신도 묻기</p>
+        <p id="expSummary"></p>
+      </div>
       <button type="button" class="link" id="btnReset">기록 지우기</button>
     </div>
 
-    <p class="note">n-back 훈련이 지능이나 문제 해결력 같은 먼 영역까지 높인다는 근거는 아직 부족합니다. 관계형 변형도 마찬가지로 검증 중이므로, 새로운 종류의 작업기억 과제를 경험하는 연습으로 사용하세요.</p>
+    <details class="research" id="research">
+      <summary>이 앱에 넣은 연구와 근거 수준</summary>
+      <ol>
+        <li>
+          <h3>약점 규칙 우선 · 간격 두고 다시 풀기</h3>
+          <p>퍼즐에서 고른 보기가 정답과 어느 속성에서 달랐는지로 어떤 규칙을 잘못 적용했는지 기록합니다. 최근에 자주 틀렸거나 며칠 안 나온 규칙이 다음 세트에 더 자주 나오고, 한 세트 안에서는 여러 규칙이 섞여 나옵니다.</p>
+          <p>같은 내용을 시간 간격을 두고 다시 떠올리면 몰아서 할 때보다 오래 남습니다(메타분석 g = 0.74). 여러 종류를 섞어서 연습하는 효과는 g = 0.42였고, 서로 비슷해서 헷갈리는 범주일수록 컸습니다.</p>
+          <span class="lvl">근거: 원리는 강함 · 이 퍼즐에서 직접 검증되지는 않음</span>
+          <p class="src">Latimier, Peyre &amp; Ramus (2021) Educational Psychology Review · Brunmair &amp; Richter (2019) Psychological Bulletin</p>
+        </li>
+        <li>
+          <h3>새 규칙은 예제 → 연습 → 섞기</h3>
+          <p>처음 나오는 규칙은 풀이가 다 보이는 예제를 먼저 보고, 그 규칙 하나만 쓰는 연습 문제를 푼 뒤 다른 규칙과 섞습니다. 아직 소개하지 않은 규칙은 그 세트에서 되도록 빼 둡니다.</p>
+          <p>처음 배우는 사람은 문제를 바로 푸는 것보다 풀이 예제를 먼저 보는 편이 낫고, 익숙해질수록 그 이점은 줄어듭니다. 사람은 규칙을 하나씩 몰아서 배웠을 때 규칙을 따로따로 표상해서, 나중에 규칙이 섞인 문제도 더 잘 풀었습니다.</p>
+          <span class="lvl">근거: 중간</span>
+          <p class="src">예제 효과(Sweller &amp; Cooper, 1985)와 전문성 역전 효과 · Flesch 외 (2018) PNAS · Dekker, Otto &amp; Summerfield (2022) PNAS</p>
+        </li>
+        <li>
+          <h3>구조 유추 퍼즐</h3>
+          <p>숫자로 된 예시와 같은 규칙 구조를 가진 보기를 화살표나 점으로 된 그림 중에서 고릅니다. 겉모양이 달라도 관계가 같으면 같은 문제라는 것을 연습합니다. 레벨 3부터 세트마다 1문제, 레벨 10부터 2문제가 나옵니다.</p>
+          <p>두 사례를 비교하게 하면 따로 공부할 때보다 공통 원리를 뽑아 새 상황에 옮기는 비율이 높았습니다. 사람은 자극이 바뀌어도 추상적인 구조 지식을 새 과제로 옮겼습니다. 요소를 조합해 답을 만드는 추론에서 해마와 전전두엽의 표상이 관계적·조합적이고, 뇌의 재생 활동이 가능한 조합을 가설처럼 차례로 시험한다는 연구가 이론적 배경입니다.</p>
+          <span class="lvl">근거: 비교 학습은 중간 · 이 형식 자체는 미검증</span>
+          <p class="src">Gentner, Loewenstein &amp; Thompson (2003) J. Educational Psychology · Mark 외 (2020) Nature Communications · Schwartenbeck 외 (2023) Cell</p>
+        </li>
+        <li>
+          <h3>확신도 묻기와 확신 오류</h3>
+          <p>답을 고른 뒤 확신 정도를 고릅니다. 확신했는데 틀린 문제는 결과 맨 위에 모으고, 기록에는 확신도가 정답과 오답을 얼마나 잘 가려내는지 보여 줍니다.</p>
+          <p>높은 확신으로 틀린 답은 정답을 알려 주면 오히려 더 잘 고쳐집니다(과잉수정 효과). 예상 밖의 피드백에 주의를 더 기울이기 때문이라는 설명이 있고, 교실에서도 재현됐습니다. 다만 일주일 뒤에 같은 오류가 다시 나오기도 했습니다. 확신도 피드백으로 메타인지 자체를 기를 수 있다는 2019년 연구는, 2022년 사전등록 재현에서 효과가 없다는 쪽의 증거가 나왔습니다.</p>
+          <span class="lvl">근거: 과잉수정은 강함 · 메타인지 훈련은 논쟁 중</span>
+          <p class="src">Butterfield &amp; Metcalfe (2001, 2006) · Butler, Fazio &amp; Marsh (2011) · Carpenter 외 (2019) J. Exp. Psych: General · Rouy 외 (2022) J. Exp. Psych: General</p>
+        </li>
+        <li>
+          <h3>자기 실험</h3>
+          <p>켜 두면 퍼즐 세트마다 확신도를 묻는 조건과 묻지 않는 조건을 무작위로 정하고, 내 정답률 차이와 95% 구간을 보여 줍니다.</p>
+          <p>행렬 추론 문제에서 확신도를 묻는 것만으로 대학생 표본은 성적이 올랐고 관리자 표본은 떨어졌습니다. 방향은 평소 자신감에 따라 달랐습니다. 그래서 나에게는 어느 쪽인지 직접 재 보는 방식입니다.</p>
+          <span class="lvl">근거: 개인 실험 · 조건마다 6세트 이상 모인 뒤에 읽으세요</span>
+          <p class="src">Double &amp; Birney (2017) Thinking &amp; Reasoning · Birney 외 (2017) Intelligence · Double &amp; Birney (2018)</p>
+        </li>
+        <li>
+          <h3>n-back 미끼 시행</h3>
+          <p>N번 전이 아니라 N−1번 전이나 N+1번 전의 변화와 같은 시도를 섞고, 그런 미끼에 속아 누른 비율을 따로 보여 줍니다.</p>
+          <p>미끼는 익숙함만으로 누르려는 반응을 눌러야 해서 다른 비표적보다 거르기 어렵고, 주의 통제를 더 요구합니다. 미끼 시행에서의 간섭 통제가 작업기억과 유동지능의 관계를 일부 설명한다는 fMRI 연구도 있습니다.</p>
+          <span class="lvl">근거: 측정으로는 중간 · 미끼 훈련이 다른 능력을 높인다는 근거는 없음</span>
+          <p class="src">Kane 외 (2007) J. Exp. Psych: LMC · Burgess, Gray, Conway &amp; Braver (2011) J. Exp. Psych: General</p>
+        </li>
+        <li>
+          <h3>준비 호흡: 주기적 한숨</h3>
+          <p>코로 깊게 들이쉬고 한 번 더 짧게 채운 뒤, 입으로 길게 내쉽니다. 30초부터 연구와 같은 5분까지 고를 수 있습니다.</p>
+          <p>하루 5분씩 한 달 동안 한 무작위 대조 연구에서, 주기적 한숨은 마음챙김 명상보다 기분 개선과 호흡수 감소가 컸습니다. 인지 성적을 측정한 연구는 아닙니다.</p>
+          <span class="lvl">근거: 기분·각성은 중간 · 작업기억은 근거 없음</span>
+          <p class="src">Balban 외 (2023) Cell Reports Medicine</p>
+        </li>
+        <li>
+          <h3>세션 후 조용한 휴식</h3>
+          <p>세션이 끝나면 1분, 5분 또는 10분 동안 눈을 감고 아무것도 하지 않습니다.</p>
+          <p>배운 직후 조용히 쉬면 다른 과제를 할 때보다 기억이 더 남는다는 메타분석이 여럿 있습니다(d = 0.38, g = 0.45). 하지만 2026년 메타분석에서 건강한 젊은 성인의 효과는 작았고, 실제 수업 환경 연구에서는 다른 활동보다 낫지 않았습니다. 연구에서 쉰 시간은 대개 10분 안팎이라 1분은 그보다 훨씬 짧습니다.</p>
+          <span class="lvl">근거: 약함~중간</span>
+          <p class="src">Humiston 외 (2019) Scientific Reports · Psychonomic Bulletin &amp; Review 메타분석 (2025) · Parra, Zhang &amp; Radvansky (2026) Psychonomic Bulletin &amp; Review</p>
+        </li>
+        <li>
+          <h3>난이도 자동 조절</h3>
+          <p>n-back은 정확도 85% 이상이면 N을 올리고 60% 미만이면 내립니다. 퍼즐은 6문제 중 5문제 이상 맞히면 올리고 3문제 이하면 내려서, 대략 열에 두셋은 틀리는 난이도를 유지합니다.</p>
+          <p>학습이 가장 빠른 오답률이 약 15%라는 이론 결과가 있습니다. 이진 분류를 배우는 학습 모델에서 유도한 값이라, 사람에게 꼭 맞는 수치는 아닙니다.</p>
+          <span class="lvl">근거: 이론</span>
+          <p class="src">Wilson, Shenhav, Straccia &amp; Cohen (2019) Nature Communications</p>
+        </li>
+      </ol>
+    </details>
+
+    <p class="note">작업기억 훈련의 2024년 메타분석(Rodas 외)에서 향상은 작았고(SMD 0.18), 훈련과 비슷한 과제로 잴 때만 컸으며(1.15), 유동지능은 나아지지 않았습니다. 훈련하지 않은 다른 n-back에서 나아진 사람일수록 행렬 추론도 나아졌다는 연구도 있습니다(Pahor, Seitz &amp; Jaeggi, 2022). 이 앱의 기능들은 연습을 더 잘 설계하려는 시도이고, 지능이나 문제 해결력 향상을 보장하지 않습니다.</p>
   </section>
 
   <section id="screenPlay" hidden>
@@ -411,9 +574,19 @@ button { font: inherit; color: inherit; }
       <div class="breath-circle" id="breathCircle" aria-hidden="true"></div>
       <p class="breath-text" id="breathText" aria-live="polite">들이쉬세요</p>
       <p class="hint" id="breathCount">30초</p>
-      <p class="hint">코로 4초 들이쉬고, 6초에 걸쳐 천천히 내쉽니다.</p>
+      <p class="hint" id="breathHow">코로 4초 들이쉬고, 6초에 걸쳐 천천히 내쉽니다.</p>
     </div>
     <button type="button" class="btn" id="btnBreathSkip">건너뛰기</button>
+  </section>
+
+  <section id="screenRest" hidden>
+    <div class="rest">
+      <p class="eyebrow">조용한 휴식</p>
+      <p class="big" id="restCount">60</p>
+      <p class="lede">눈을 감고 편하게 앉아 있으세요. 무언가를 떠올리려고 애쓰지 않아도 됩니다.</p>
+      <p class="hint">끝나면 진동으로, 효과음을 켰다면 소리로도 알려 드립니다.</p>
+    </div>
+    <button type="button" class="btn" id="btnRestSkip">건너뛰고 마치기</button>
   </section>
 
   <section id="screenPuzzle" hidden>
@@ -422,13 +595,19 @@ button { font: inherit; color: inherit; }
       <button type="button" class="link" id="btnPzQuit">중단</button>
     </div>
     <p class="hint" id="pzPrompt"></p>
-    <div id="pzTimerRow" hidden>
-      <div class="bar"><i id="pzBar"></i></div>
-      <p class="hint" id="pzTimer"></p>
-    </div>
     <div class="pzgrid" id="pzGrid" role="group" aria-label="3×3 규칙 퍼즐"></div>
+    <ol class="pzwork" id="pzWork" hidden></ol>
     <div class="pzopts" id="pzOpts" role="group" aria-label="보기"></div>
+    <div class="pzconf" id="pzConf" hidden>
+      <p class="hint">고른 답을 얼마나 확신하나요? 다른 보기를 누르면 답을 바꿀 수 있습니다.</p>
+      <div class="row" role="group" aria-label="확신도">
+        <button type="button" data-c="2">확실함</button>
+        <button type="button" data-c="1">아마도</button>
+        <button type="button" data-c="0">찍음</button>
+      </div>
+    </div>
     <p class="feedback" id="pzFb" aria-live="polite"></p>
+    <p class="pzdiag" id="pzDiag" hidden></p>
     <p class="pzexplain" id="pzExplain"></p>
     <button type="button" class="btn primary" id="btnPzNext" hidden>다음 문제</button>
   </section>
@@ -503,7 +682,25 @@ function canRepeat(mode, seq, t, n, rule, pool) {
   }
   return false;
 }
-function generateOnce(mode, n, total, rate, rng, rule) {
+// A lure repeats the relation from one step too early or too late (N−1 or N+1 back) without being a target.
+// Lures make a familiar-looking change tempting, so rejecting them takes interference control.
+function lureLags(n) { return n >= 2 ? [n - 1, n + 1] : [n + 1]; }
+function isLure(mode, seq, t, n, rule) {
+  if (t < n + 1 || isTarget(mode, seq, t, n, rule)) return false;
+  const k = relKey(mode, seq, t);
+  const lags = lureLags(n);
+  for (let i = 0; i < lags.length; i++) {
+    if (t - lags[i] >= 1 && k === refKey(mode, seq, t, lags[i], rule)) return true;
+  }
+  return false;
+}
+function countLures(mode, seq, n, rule) {
+  let c = 0;
+  for (let t = n + 1; t < seq.length; t++) if (isLure(mode, seq, t, n, rule)) c++;
+  return c;
+}
+// lure: chance that a non-target trial is made into a lure when one is possible (0 = leave lures to chance).
+function generateOnce(mode, n, total, rate, rng, rule, lure) {
   const pool = allStimuli(mode);
   const seq = [pick(rng, pool)];
   for (let t = 1; t < total; t++) {
@@ -512,14 +709,22 @@ function generateOnce(mode, n, total, rate, rng, rule) {
     let bucket = cands;
     if (t >= n + 1) {
       const ref = refKey(mode, seq, t, n, rule);
-      const hit = [], miss = [];
+      const lureRefs = [];
+      if (lure) lureLags(n).forEach(function (m) { if (t - m >= 1) lureRefs.push(refKey(mode, seq, t, m, rule)); });
+      const hit = [], miss = [], lures = [];
       cands.forEach(function (s) {
         seq[t] = s;
-        (relKey(mode, seq, t) === ref ? hit : miss).push(s);
+        const k = relKey(mode, seq, t);
+        if (k === ref) hit.push(s);
+        else {
+          miss.push(s);
+          if (lureRefs.indexOf(k) >= 0) lures.push(s);
+        }
       });
       seq.length = t;
       const wantHit = rng() < rate;
       bucket = ((wantHit && hit.length) || !miss.length) ? hit : miss;
+      if (bucket === miss && lures.length && rng() < lure) bucket = lures;
     }
     if (t + 1 < total) {
       const keep = bucket.filter(function (s) {
@@ -536,7 +741,7 @@ function generateOnce(mode, n, total, rate, rng, rule) {
 }
 // A block has `scorable` judged trials, preceded by n+1 trials used to store relations.
 function blockLength(n, scorable) { return scorable + n + 1; }
-function generate(mode, n, rng, rule, scorable) {
+function generate(mode, n, rng, rule, scorable, lure) {
   rng = rng || Math.random;
   rule = rule || 'same';
   scorable = scorable || 20;
@@ -544,7 +749,7 @@ function generate(mode, n, rng, rule, scorable) {
   const lo = Math.round(scorable * 0.2), hi = Math.round(scorable * 0.4);
   let seq = null;
   for (let i = 0; i < 120; i++) {
-    seq = generateOnce(mode, n, total, 0.3, rng, rule);
+    seq = generateOnce(mode, n, total, 0.3, rng, rule, lure || 0);
     const c = countTargets(mode, seq, n, rule);
     if (c >= lo && c <= hi) return seq;
   }
@@ -671,8 +876,66 @@ const PZ_CFG = {
   18: { n: 5, newK: 2, link: 2 }, 19: { n: 5, newK: 3, link: 2 }, 20: { n: 5, newK: 3, link: 2 }
 };
 for (let lv = 11; lv <= 20; lv++) { PZ_KINDS[lv] = PZ_COMPLEX.concat(PZ_NEW); PZ_NATTR[lv] = PZ_CFG[lv].n; }
-// No time limits any more; kept as a function so callers need no special case.
-function pzTiming() { return null; }
+// Scored puzzles per set.
+const PZ_SET = 6;
+const PZ_KIND_NAMES = {
+  across: '가로로 일정하게 변함', down: '세로로 일정하게 변함', both: '가로·세로로 일정하게 변함',
+  sum: '첫째 + 둘째 = 셋째', diff: '첫째 − 둘째 = 셋째', latin: '세 값이 줄마다 한 번씩',
+  accel: '변화량이 바뀜', steprow: '줄마다 변화량이 다름', balance: '줄 합계가 같음',
+  max: '둘 중 큰 값', min: '둘 중 작은 값', link: '다른 속성에서 정해짐'
+};
+// Rules that get a worked example and a practice puzzle the first time they come up, in this order.
+const PZ_INTRO_ORDER = ['sum', 'latin', 'diff', 'accel', 'steprow', 'balance', 'max', 'min', 'link'];
+// Rule kinds that can appear at a level, including attributes decoded from another attribute.
+function pzLevelKinds(level) {
+  const ks = PZ_KINDS[level].slice();
+  if (PZ_CFG[level] && PZ_CFG[level].link > 0) ks.push('link');
+  return ks;
+}
+// For data saved before rules were tracked: every kind of an earlier level counts as already seen.
+function pzSeenBelow(level) {
+  const seen = {};
+  for (let l = 1; l < level && l <= PZ_MAX; l++) pzLevelKinds(l).forEach(function (k) { seen[k] = true; });
+  return seen;
+}
+// The next rule to introduce at this level, or null. A level that forces linked attributes introduces them first.
+function pzNextIntro(level, seen) {
+  seen = seen || {};
+  const ks = pzLevelKinds(level);
+  if (ks.indexOf('link') >= 0 && !seen.link) return 'link';
+  for (let i = 0; i < PZ_INTRO_ORDER.length; i++) {
+    const k = PZ_INTRO_ORDER[i];
+    if (ks.indexOf(k) >= 0 && !seen[k]) return k;
+  }
+  return null;
+}
+// Sampling weight per rule kind: rules answered wrongly of late and rules not seen for days come up more often
+// (spaced retrieval of weak rules). Rules not yet introduced get 0, so a set avoids them when it can.
+function pzKindWeights(rules, seen, now) {
+  const w = {};
+  Object.keys(PZ_KIND_NAMES).forEach(function (k) {
+    if (PZ_INTRO_ORDER.indexOf(k) >= 0 && !(seen && seen[k])) { w[k] = 0; return; }
+    const r = (rules && rules[k]) || { n: 0, e: 0, last: 0 };
+    const err = ((Number(r.e) || 0) + 1) / ((Number(r.n) || 0) + 2);
+    const days = r.last ? Math.max(0, (now - r.last) / 86400000) : 3;
+    w[k] = 0.5 + 3 * err + Math.min(1.5, days / 2);
+  });
+  return w;
+}
+// Weighted choice; kinds with weight 0 are used only when nothing else in the list is allowed.
+function pzPickKind(rng, list, weights) {
+  if (!list.length) return null;
+  if (!weights) return pick(rng, list);
+  const wOf = function (k) { return weights[k] === undefined ? 1 : weights[k]; };
+  let pos = list.filter(function (k) { return wOf(k) > 0; });
+  const uniform = !pos.length;
+  if (uniform) pos = list;
+  let total = 0;
+  const w = pos.map(function (k) { const x = uniform ? 1 : wOf(k); total += x; return x; });
+  let r = rng() * total;
+  for (let i = 0; i < pos.length; i++) { r -= w[i]; if (r < 0) return pos[i]; }
+  return pos[pos.length - 1];
+}
 
 function pzDomain(a) {
   const d = [];
@@ -789,7 +1052,8 @@ function pzPredictLink(b, gB, a, gA, aAns) {
   });
   return Object.keys(out).map(Number);
 }
-function pzGenAttr(a, kind, rng, ext) {
+// noCheck skips the "one possible answer for the missing cell" test, for grids that are shown whole.
+function pzGenAttr(a, kind, rng, ext, noCheck) {
   const dom = pzDomain(a);
   const maxS = a === 'size' ? 1 : 3;
   const rs = function () { const s = 1 + randInt(rng, maxS); return rng() < 0.5 ? s : -s; };
@@ -847,10 +1111,15 @@ function pzGenAttr(a, kind, rng, ext) {
     }
   } else if (kind === 'max' || kind === 'min') {
     if (PZ_ATTR[a].mod) return null;
+    const side = [];
     for (let r = 0; r < 3; r++) {
       const x = pick(rng, dom), y = pick(rng, dom);
+      if (x === y) return null;
       g[r][0] = x; g[r][1] = y; g[r][2] = kind === 'max' ? Math.max(x, y) : Math.min(x, y);
+      side.push(g[r][2] === x ? 0 : 1);
     }
+    // The kept value comes from different columns in the first two rows; otherwise "copy one column" would fit as well.
+    if (side[0] === side[1]) return null;
   } else if (kind === 'diff') {
     for (let r = 0; r < 3; r++) {
       const x = pick(rng, dom), y = pick(rng, dom), z = pzNorm(a, x - y);
@@ -864,11 +1133,16 @@ function pzGenAttr(a, kind, rng, ext) {
       if (z === null) return null;
       g[r][0] = x; g[r][1] = y; g[r][2] = z;
     }
-  } else {
+  } else if (kind === 'latin') {
     const S = shuffled(rng, dom).slice(0, 3);
     const shift = rng() < 0.5 ? 1 : 2;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g[r][c] = S[(r * shift + c) % 3];
+  } else {
+    return null;
   }
+  // Row rules need two different example rows, or "every row is the same" would explain them just as well.
+  if (['sum', 'diff', 'balance', 'max', 'min'].indexOf(kind) >= 0 && g[0][0] === g[1][0] && g[0][1] === g[1][1] && g[0][2] === g[1][2]) return null;
+  if (noCheck) return info;
   const pred = pzPredict(a, g, ext);
   if (pred.length !== 1 || pred[0] !== g[2][2]) return null;
   return info;
@@ -907,8 +1181,104 @@ function pzDescribe(a) {
   }
   return label + ': 각 줄과 각 열에 같은 세 가지 값이 한 번씩 나옴';
 }
-function pzGenerate(level, rng) {
+// For every attribute, its own rules and links from every other attribute must all agree on one answer.
+function pzUnique(attrs) {
+  return attrs.every(function (x) {
+    const set = {};
+    pzPredict(x.name, x.g, true).forEach(function (v) { set[v] = true; });
+    attrs.forEach(function (y) {
+      if (y === x) return;
+      pzPredictLink(x.name, x.g, y.name, y.g, y.g[2][2]).forEach(function (v) { set[v] = true; });
+    });
+    const vals = Object.keys(set);
+    return vals.length === 1 && Number(vals[0]) === x.g[2][2];
+  });
+}
+// Cells, answer and six options for a set of attribute grids; null when not enough distinct wrong options exist.
+function pzBuild(level, names, attrs, rng) {
+  const nearOf = function (n, v) {
+    const out = [];
+    [-1, 1].forEach(function (d) { const w = pzNorm(n, v + d); if (w !== null && w !== v && out.indexOf(w) < 0) out.push(w); });
+    return out;
+  };
+  const cells = [];
+  for (let r = 0; r < 3; r++) {
+    const row = [];
+    for (let c = 0; c < 3; c++) {
+      const t = {};
+      attrs.forEach(function (a) { t[a.name] = a.g[r][c]; });
+      row.push(t);
+    }
+    cells.push(row);
+  }
+  const answer = cells[2][2];
+  const key = function (t) { return names.map(function (n) { return t[n]; }).join(','); };
+  const seen = {};
+  seen[key(answer)] = true;
+  const far = [], near = [];
+  names.forEach(function (n) {
+    const nb = nearOf(n, answer[n]);
+    pzDomain(n).forEach(function (v) {
+      if (v === answer[n]) return;
+      const t = Object.assign({}, answer);
+      t[n] = v;
+      (nb.indexOf(v) >= 0 ? near : far).push(t);
+    });
+  });
+  // From level 9 on, some wrong answers are off by one step in two attributes at once.
+  if (level >= 9) {
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        nearOf(names[i], answer[names[i]]).forEach(function (vi) {
+          nearOf(names[j], answer[names[j]]).forEach(function (vj) {
+            const t = Object.assign({}, answer);
+            t[names[i]] = vi; t[names[j]] = vj;
+            near.push(t);
+          });
+        });
+      }
+    }
+  }
+  // Levels 18+: some wrong answers are off by one step in three attributes at once, so no single check rules them out.
+  if (level >= 18 && names.length >= 3) {
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        for (let l = j + 1; l < names.length; l++) {
+          nearOf(names[i], answer[names[i]]).forEach(function (vi) {
+            nearOf(names[j], answer[names[j]]).forEach(function (vj) {
+              nearOf(names[l], answer[names[l]]).forEach(function (vl) {
+                const t = Object.assign({}, answer);
+                t[names[i]] = vi; t[names[j]] = vj; t[names[l]] = vl;
+                near.push(t);
+              });
+            });
+          });
+        }
+      }
+    }
+  }
+  const opts = [];
+  const take = function (list) {
+    shuffled(rng, list).forEach(function (t) {
+      if (opts.length < 5 && !seen[key(t)]) { seen[key(t)] = true; opts.push(t); }
+    });
+  };
+  if (level >= 6) { take(near); take(far); } else { take(near.concat(far)); }
+  for (let k = 0; k < 200 && opts.length < 5; k++) {
+    const t = {};
+    names.forEach(function (n) { t[n] = pick(rng, pzDomain(n)); });
+    if (!seen[key(t)]) { seen[key(t)] = true; opts.push(t); }
+  }
+  if (opts.length < 5) return null;
+  const options = shuffled(rng, opts.concat([answer]));
+  let correct = -1;
+  options.forEach(function (t, i) { if (key(t) === key(answer)) correct = i; });
+  return { type: 'matrix', level: level, names: names, attrs: attrs, cells: cells, answer: answer, options: options, correct: correct, explain: attrs.map(pzDescribe).join(' / ') };
+}
+// opts.weights: sampling weight per rule kind (see pzKindWeights). Without it every allowed kind is equally likely.
+function pzGenerate(level, rng, opts) {
   rng = rng || Math.random;
+  const W = (opts && opts.weights) || null;
   level = Math.max(1, Math.min(PZ_MAX, Math.round(level) || 1));
   const nAttr = PZ_NATTR[level];
   const pool = level <= 2 ? ['num', 'rot'] : (level <= 5 ? ['num', 'rot', 'size'] : (level <= 10 ? ['num', 'rot', 'size', 'dots'] : ['num', 'rot', 'size', 'dots', 'tick']));
@@ -916,11 +1286,6 @@ function pzGenerate(level, rng) {
   const hardPool = kindPool.filter(function (k) { return PZ_COMPLEX.indexOf(k) >= 0; });
   const minComplex = PZ_MIN_COMPLEX[level] || 0;
   const usable = function (name, list) { return list.filter(function (k) { return !(k === 'sum' && name === 'size'); }); };
-  const nearOf = function (n, v) {
-    const out = [];
-    [-1, 1].forEach(function (d) { const w = pzNorm(n, v + d); if (w !== null && w !== v && out.indexOf(w) < 0) out.push(w); });
-    return out;
-  };
   for (let tries = 0; tries < 200; tries++) {
     const names = shuffled(rng, pool).slice(0, nAttr).sort(function (a, b) { return PZ_ORDER.indexOf(a) - PZ_ORDER.indexOf(b); });
     const cfg = PZ_CFG[level] || null;
@@ -933,16 +1298,15 @@ function pzGenerate(level, rng) {
     if (cfg) {
       order.slice(0, cfg.link).forEach(function (idx) { linked[idx] = true; kinds[idx] = 'link'; });
       const indep = order.slice(cfg.link);
-      const newPool = PZ_NEW.filter(function (k) { return true; });
       indep.forEach(function (idx, rank) {
         const nm = names[idx];
         const ok = function (list) { return list.filter(function (k) { return !((k === 'sum' || k === 'steprow') && nm === 'size') && !((k === 'max' || k === 'min') && nm === 'rot'); }); };
-        kinds[idx] = pick(rng, ok(rank < cfg.newK ? newPool : PZ_COMPLEX));
+        kinds[idx] = pzPickKind(rng, ok(rank < cfg.newK ? PZ_NEW : PZ_COMPLEX), W);
       });
     } else {
       // The first minComplex attributes, in random order, get a hard rule; the rest draw from the whole pool.
       order.forEach(function (idx, rank) {
-        kinds[idx] = pick(rng, usable(names[idx], rank < minComplex ? hardPool : kindPool));
+        kinds[idx] = pzPickKind(rng, usable(names[idx], rank < minComplex ? hardPool : kindPool), W);
       });
     }
     // Attributes are solved independently, so each one is retried until its own grid has exactly one answer.
@@ -971,21 +1335,195 @@ function pzGenerate(level, rng) {
       if (info) attrs[i] = info; else failed = true;
     }
     if (failed) continue;
-    if (ext) {
-      // Whole-puzzle check: for every attribute, rules of its own and links from any other attribute must all agree on one answer.
-      let unique = true;
-      attrs.forEach(function (x) {
-        const set = {};
-        pzPredict(x.name, x.g, true).forEach(function (v) { set[v] = true; });
-        attrs.forEach(function (y) {
-          if (y === x) return;
-          pzPredictLink(x.name, x.g, y.name, y.g, y.g[2][2]).forEach(function (v) { set[v] = true; });
+    if (ext && !pzUnique(attrs)) continue;
+    const p = pzBuild(level, names, attrs, rng);
+    if (p) return p;
+  }
+  throw new Error('puzzle generation failed at level ' + level);
+}
+
+/* ---------- structure analogy: same rule, different attribute ---------- */
+const PZ_AN_KINDS = ['across', 'down', 'both', 'sum', 'diff', 'latin', 'accel', 'steprow', 'balance', 'max', 'min'];
+function pzAnalogPool(level) {
+  return level <= 5 ? ['num', 'rot'] : (level <= 10 ? ['num', 'rot', 'dots'] : ['num', 'rot', 'dots', 'tick']);
+}
+// Whether a rule kind can be drawn in an attribute at all (circle size is left out: three values are too few).
+function pzKindFits(kind, a) {
+  if (a === 'size') return false;
+  if ((kind === 'max' || kind === 'min') && PZ_ATTR[a].mod) return false;
+  if (kind === 'both' && PZ_ATTR[a].max - PZ_ATTR[a].min < 4) return false;
+  return true;
+}
+// Every rule kind that a complete 3×3 grid follows. A grid of one repeated value follows none.
+function pzKindsOf(a, g) {
+  const d = PZ_ATTR[a];
+  const base = g[0][0];
+  let flat = true;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (g[r][c] !== base) flat = false;
+  if (flat) return [];
+  const out = {};
+  const steps = d.mod ? pzDomain(a) : [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+  const small = [-1, 0, 1];
+  steps.forEach(function (p) {
+    steps.forEach(function (q) {
+      small.forEach(function (k) {
+        small.forEach(function (e) {
+          small.forEach(function (f) {
+            if (k !== 0 && (e !== 0 || f !== 0)) return;
+            for (let r = 0; r < 3; r++) {
+              for (let c = 0; c < 3; c++) {
+                if (pzNorm(a, base + r * p + c * q + r * c * k + (c === 2 ? e : 0) + (r === 2 ? f : 0)) !== g[r][c]) return;
+              }
+            }
+            if (k !== 0) out.steprow = true;
+            else if (e !== 0 || f !== 0) out.accel = true;
+            else if (p === 0 && q !== 0) out.across = true;
+            else if (q === 0 && p !== 0) out.down = true;
+            else if (p !== 0 && q !== 0) out.both = true;
+          });
         });
-        const vals = Object.keys(set);
-        if (vals.length !== 1 || Number(vals[0]) !== x.g[2][2]) unique = false;
       });
-      if (!unique) continue;
+    });
+  });
+  const rows = [0, 1, 2];
+  if (rows.every(function (r) { return pzNorm(a, g[r][0] + g[r][1]) === g[r][2]; })) out.sum = true;
+  if (rows.every(function (r) { return pzNorm(a, g[r][0] - g[r][1]) === g[r][2]; })) out.diff = true;
+  const tot = function (r) { return g[r][0] + g[r][1] + g[r][2]; };
+  if (rows.every(function (r) { return d.mod ? pzNorm(a, tot(r)) === pzNorm(a, tot(0)) : tot(r) === tot(0); })) out.balance = true;
+  if (!d.mod) {
+    if (rows.every(function (r) { return Math.max(g[r][0], g[r][1]) === g[r][2]; })) out.max = true;
+    if (rows.every(function (r) { return Math.min(g[r][0], g[r][1]) === g[r][2]; })) out.min = true;
+  }
+  const S = [g[0][0], g[0][1], g[0][2]];
+  if (S[0] !== S[1] && S[0] !== S[2] && S[1] !== S[2]) {
+    const perm = function (cells) { return cells.every(function (x, i) { return S.indexOf(x) >= 0 && cells.indexOf(x) === i; }); };
+    if (rows.every(function (i) { return perm([g[i][0], g[i][1], g[i][2]]) && perm([g[0][i], g[1][i], g[2][i]]); })) out.latin = true;
+  }
+  return PZ_AN_KINDS.filter(function (k) { return out[k]; });
+}
+function pzSameGrid(g1, g2) {
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (g1[r][c] !== g2[r][c]) return false;
+  return true;
+}
+// A complete grid that visibly follows its rule: the rule is detectable and at least three values appear.
+function pzGenFull(a, kind, rng) {
+  for (let i = 0; i < 300; i++) {
+    const info = pzGenAttr(a, kind, rng, true, true);
+    if (!info) continue;
+    const ks = pzKindsOf(a, info.g);
+    if (ks.indexOf(kind) < 0) continue;
+    const vals = {};
+    info.g.forEach(function (row) { row.forEach(function (v) { vals[v] = true; }); });
+    if (Object.keys(vals).length < 3) continue;
+    info.kinds = ks;
+    return info;
+  }
+  return null;
+}
+// One example grid in attribute A and four complete grids in attribute B. Exactly one of the four shares a rule
+// with the example; the other three share none, so the answer does not depend on which rule a person sees first.
+function pzGenerateAnalogy(level, rng, opts) {
+  rng = rng || Math.random;
+  const W = (opts && opts.weights) || null;
+  level = Math.max(1, Math.min(PZ_MAX, Math.round(level) || 1));
+  const allowed = PZ_KINDS[level];
+  const pool = pzAnalogPool(level);
+  for (let tries = 0; tries < 200; tries++) {
+    const ab = shuffled(rng, pool).slice(0, 2), A = ab[0], B = ab[1];
+    const K = pzPickKind(rng, allowed.filter(function (k) { return pzKindFits(k, A) && pzKindFits(k, B); }), W);
+    if (!K) continue;
+    const ex = pzGenFull(A, K, rng);
+    if (!ex) continue;
+    const cor = pzGenFull(B, K, rng);
+    if (!cor) continue;
+    const others = PZ_AN_KINDS.filter(function (k) { return ex.kinds.indexOf(k) < 0 && pzKindFits(k, B); });
+    // Wrong options prefer rules of the current level, which look more alike.
+    const dw = {};
+    others.forEach(function (k) { dw[k] = allowed.indexOf(k) >= 0 ? 3 : 1; });
+    const ds = [], used = {};
+    for (let d = 0; d < 80 && ds.length < 3; d++) {
+      const kd = pzPickKind(rng, others.filter(function (k) { return !used[k]; }), dw);
+      if (!kd) break;
+      const gd = pzGenFull(B, kd, rng);
+      if (!gd) { used[kd] = true; continue; }
+      if (gd.kinds.some(function (k) { return ex.kinds.indexOf(k) >= 0; })) continue;
+      if ([cor].concat(ds).some(function (x) { return pzSameGrid(x.g, gd.g); })) continue;
+      used[kd] = true;
+      ds.push(gd);
     }
+    if (ds.length < 3) continue;
+    const options = shuffled(rng, ds.concat([cor]));
+    return {
+      type: 'analog', level: level, A: A, B: B, kind: K, ex: ex, options: options, correct: options.indexOf(cor),
+      explain: '예시 ' + pzDescribe(ex) + ' / 정답 ' + pzDescribe(cor) + ' — 같은 구조: ' + PZ_KIND_NAMES[K]
+    };
+  }
+  return null;
+}
+
+/* ---------- introducing a new rule: worked example, then a practice puzzle ---------- */
+function pzLinkGrid(b, a, alpha, b0, gA) {
+  const g = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g[r][c] = pzLinkVal(b, a, alpha, b0, gA[r][c]);
+  return g;
+}
+// Attributes for a single-rule puzzle: numbers for ordinary rules; dots driving the arrow for linked attributes.
+function pzFocusAttrs(kind, rng) {
+  if (kind !== 'link') {
+    const a = pzGenAttr('num', kind, rng, true);
+    return a ? [a] : null;
+  }
+  const src = pzGenAttr('dots', pick(rng, ['across', 'down', 'latin']), rng, true);
+  if (!src) return null;
+  const alpha = pick(rng, [-2, -1, 1, 2]), b0 = pick(rng, pzDomain('rot'));
+  const link = { name: 'rot', kind: 'link', src: 'dots', alpha: alpha, b0: b0, g: pzLinkGrid('rot', 'dots', alpha, b0, src.g) };
+  const attrs = [link, src];
+  return pzUnique(attrs) ? attrs : null;
+}
+function pzGenerateFocused(kind, rng, level) {
+  rng = rng || Math.random;
+  for (let tries = 0; tries < 200; tries++) {
+    const attrs = pzFocusAttrs(kind, rng);
+    if (!attrs) continue;
+    const p = pzBuild(level || 1, attrs.map(function (a) { return a.name; }), attrs, rng);
+    if (p) { p.focus = kind; return p; }
+  }
+  return null;
+}
+// The worked steps for one rule, written from the numbers in the grid.
+function pzWorkLines(kind, attrs) {
+  const a = attrs[0], g = a.g;
+  const sg = function (v) { return v > 0 ? '+' + v : (v < 0 ? '−' + (-v) : '0'); };
+  const rowNames = ['첫째 줄', '둘째 줄', '셋째 줄'];
+  const L = [];
+  if (kind === 'sum') { L.push('각 줄의 셋째 칸은 첫째 칸과 둘째 칸을 더한 값입니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r[0] + ' + ' + r[1] + ' = ' + r[2]); }); }
+  else if (kind === 'diff') { L.push('각 줄의 셋째 칸은 첫째 칸에서 둘째 칸을 뺀 값입니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r[0] + ' − ' + r[1] + ' = ' + r[2]); }); }
+  else if (kind === 'latin') { L.push('세 값 ' + g[0].join(', ') + '이(가) 각 줄과 각 열에 한 번씩 나옵니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r.join(', ')); }); L.push('그래서 빈칸은 셋째 줄과 셋째 열에 아직 없는 값입니다.'); }
+  else if (kind === 'accel') {
+    L.push('변화량 자체가 바뀝니다. 한 칸 옮길 때의 변화가 다음 칸에서는 달라집니다.');
+    L.push('가로(첫째 줄): ' + g[0][0] + ' → ' + g[0][1] + ' (' + sg(g[0][1] - g[0][0]) + ') → ' + g[0][2] + ' (' + sg(g[0][2] - g[0][1]) + ')');
+    L.push('세로(첫째 열): ' + g[0][0] + ' → ' + g[1][0] + ' (' + sg(g[1][0] - g[0][0]) + ') → ' + g[2][0] + ' (' + sg(g[2][0] - g[1][0]) + ')');
+    L.push('같은 바뀜이 다른 줄과 열에도 똑같이 적용됩니다.');
+  }
+  else if (kind === 'steprow') { L.push('줄마다 가로 변화량이 다르고, 그 변화량이 줄을 내려갈 때마다 일정하게 바뀝니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r.join(' → ') + ' (' + sg(r[1] - r[0]) + '씩)'); }); }
+  else if (kind === 'balance') { L.push('각 줄의 세 칸을 모두 더하면 같은 값이 됩니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r[0] + ' + ' + r[1] + ' + ' + r[2] + ' = ' + (r[0] + r[1] + r[2])); }); L.push('그래서 빈칸 = 합계 − 셋째 줄의 앞 두 칸입니다.'); }
+  else if (kind === 'max' || kind === 'min') { const w = kind === 'max' ? '큰' : '작은'; L.push('각 줄의 셋째 칸은 첫째와 둘째 칸 중 ' + w + ' 값입니다.'); g.forEach(function (r, i) { L.push(rowNames[i] + ': ' + r[0] + ', ' + r[1] + ' 중 ' + w + ' 값 → ' + r[2]); }); }
+  else if (kind === 'link') {
+    const src = attrs[1];
+    L.push('화살표 방향은 자기만의 규칙이 없고, 같은 칸의 점 개수로 정해집니다.');
+    const seen = {};
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) seen[src.g[r][c]] = a.g[r][c];
+    Object.keys(seen).map(Number).sort(function (x, y) { return x - y; }).forEach(function (dv) { L.push('점 ' + dv + '개 → 화살표 ' + seen[dv] * 45 + '°'); });
+    L.push('점이 1개 늘 때마다 화살표가 ' + pzStepText('rot', a.alpha) + ' 돌아갑니다. 점 개수는 따로 자기 규칙(' + PZ_KIND_NAMES[src.kind] + ')을 따릅니다.');
+  }
+  return L;
+}
+function pzWorked(kind, rng) {
+  rng = rng || Math.random;
+  for (let tries = 0; tries < 200; tries++) {
+    const attrs = pzFocusAttrs(kind, rng);
+    if (!attrs) continue;
+    const names = attrs.map(function (a) { return a.name; });
     const cells = [];
     for (let r = 0; r < 3; r++) {
       const row = [];
@@ -996,71 +1534,70 @@ function pzGenerate(level, rng) {
       }
       cells.push(row);
     }
-    const answer = cells[2][2];
-    const key = function (t) { return names.map(function (n) { return t[n]; }).join(','); };
-    const seen = {};
-    seen[key(answer)] = true;
-    const far = [], near = [];
-    names.forEach(function (n) {
-      const nb = nearOf(n, answer[n]);
-      pzDomain(n).forEach(function (v) {
-        if (v === answer[n]) return;
-        const t = Object.assign({}, answer);
-        t[n] = v;
-        (nb.indexOf(v) >= 0 ? near : far).push(t);
-      });
-    });
-    // From level 9 on, some wrong answers are off by one step in two attributes at once.
-    if (level >= 9) {
-      for (let i = 0; i < names.length; i++) {
-        for (let j = i + 1; j < names.length; j++) {
-          nearOf(names[i], answer[names[i]]).forEach(function (vi) {
-            nearOf(names[j], answer[names[j]]).forEach(function (vj) {
-              const t = Object.assign({}, answer);
-              t[names[i]] = vi; t[names[j]] = vj;
-              near.push(t);
-            });
-          });
-        }
-      }
-    }
-    // Levels 18+: some wrong answers are off by one step in three attributes at once, so no single check rules them out.
-    if (level >= 18 && names.length >= 3) {
-      for (let i = 0; i < names.length; i++) {
-        for (let j = i + 1; j < names.length; j++) {
-          for (let l = j + 1; l < names.length; l++) {
-            nearOf(names[i], answer[names[i]]).forEach(function (vi) {
-              nearOf(names[j], answer[names[j]]).forEach(function (vj) {
-                nearOf(names[l], answer[names[l]]).forEach(function (vl) {
-                  const t = Object.assign({}, answer);
-                  t[names[i]] = vi; t[names[j]] = vj; t[names[l]] = vl;
-                  near.push(t);
-                });
-              });
-            });
-          }
-        }
-      }
-    }
-    const opts = [];
-    const take = function (list) {
-      shuffled(rng, list).forEach(function (t) {
-        if (opts.length < 5 && !seen[key(t)]) { seen[key(t)] = true; opts.push(t); }
-      });
-    };
-    if (level >= 6) { take(near); take(far); } else { take(near.concat(far)); }
-    for (let k = 0; k < 200 && opts.length < 5; k++) {
-      const t = {};
-      names.forEach(function (n) { t[n] = pick(rng, pzDomain(n)); });
-      if (!seen[key(t)]) { seen[key(t)] = true; opts.push(t); }
-    }
-    if (opts.length < 5) continue;
-    const options = shuffled(rng, opts.concat([answer]));
-    let correct = -1;
-    options.forEach(function (t, i) { if (key(t) === key(answer)) correct = i; });
-    return { level: level, names: names, attrs: attrs, cells: cells, answer: answer, options: options, correct: correct, explain: attrs.map(pzDescribe).join(' / ') };
+    return { type: 'worked', kind: kind, names: names, attrs: attrs, cells: cells, lines: pzWorkLines(kind, attrs) };
   }
-  throw new Error('puzzle generation failed at level ' + level);
+  return null;
+}
+
+/* ---------- one puzzle set ---------- */
+// Optional intro (worked example and practice, not scored), then PZ_SET scored puzzles.
+// From level 3 one scored puzzle is a structure analogy, from level 10 two; an analogy never comes first.
+function pzPlanSet(level, rng, opts) {
+  rng = rng || Math.random;
+  opts = opts || {};
+  level = Math.max(1, Math.min(PZ_MAX, Math.round(level) || 1));
+  const items = [];
+  if (opts.intro) {
+    const w = pzWorked(opts.intro, rng);
+    const pr = pzGenerateFocused(opts.intro, rng, level);
+    if (w && pr) { items.push({ type: 'worked', w: w }); items.push({ type: 'practice', p: pr }); }
+  }
+  const nAn = level >= 10 ? 2 : (level >= 3 ? 1 : 0);
+  const slots = [];
+  for (let i = 0; i < PZ_SET; i++) slots.push('matrix');
+  shuffled(rng, [1, 2, 3, 4, 5]).slice(0, nAn).forEach(function (i) { slots[i] = 'analog'; });
+  slots.forEach(function (s) {
+    const p = s === 'analog' ? pzGenerateAnalogy(level, rng, opts) : null;
+    if (p) items.push({ type: 'analog', p: p });
+    else items.push({ type: 'matrix', p: pzGenerate(level, rng, opts) });
+  });
+  return items;
+}
+// Attributes of a matrix puzzle where the chosen option differs from the answer: the rules that were misapplied.
+function pzDiagnose(p, k) {
+  if (p.type !== 'matrix' || k === p.correct) return [];
+  const o = p.options[k];
+  return p.attrs.filter(function (a) { return o[a.name] !== p.answer[a.name]; });
+}
+// Type-2 AUROC: chance that a right answer carried higher confidence than a wrong one (0.5 = confidence says nothing).
+function auroc2(pairs) {
+  const right = [0, 0, 0], wrong = [0, 0, 0];
+  pairs.forEach(function (p) { const c = Math.max(0, Math.min(2, Number(p[0]) || 0)); (p[1] ? right : wrong)[c]++; });
+  const nr = right[0] + right[1] + right[2], nw = wrong[0] + wrong[1] + wrong[2];
+  if (!nr || !nw) return null;
+  let s = 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += right[i] * wrong[j] * (i > j ? 1 : (i === j ? 0.5 : 0));
+  return s / (nr * nw);
+}
+// Self-experiment summary: mean set accuracy with and without confidence ratings, and a 95% interval for the difference.
+function expStats(log) {
+  const arm = function (name) {
+    const xs = (log || []).filter(function (r) { return r.arm === name; }).map(function (r) { return Number(r.acc) || 0; });
+    const n = xs.length;
+    const mean = n ? xs.reduce(function (a, b) { return a + b; }, 0) / n : null;
+    const v = n > 1 ? xs.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / (n - 1) : null;
+    return { n: n, mean: mean, v: v };
+  };
+  const a = arm('cr'), b = arm('no');
+  const out = { cr: a, no: b, diff: null, lo: null, hi: null };
+  if (a.n >= 2 && b.n >= 2) {
+    out.diff = a.mean - b.mean;
+    // A floor on the variance keeps the interval honest when a few sets happen to score the same.
+    const se = Math.sqrt(Math.max(a.v, 0.01) / a.n + Math.max(b.v, 0.01) / b.n);
+    out.lo = out.diff - 1.96 * se;
+    out.hi = out.diff + 1.96 * se;
+  }
+  return out;
 }
 
 /* ---------- daily session planner ---------- */
@@ -1096,7 +1633,9 @@ function planSession(history, levels, pzLevel) {
   const KEYSHOW = { 1: ['Space'], 2: ['F', 'J'], 3: ['F', 'G', 'J'] };
   const MODE_NAMES = { num: '숫자 변화량', sp: '공간 이동', rot: '도형 회전', dual: '듀얼(숫자+위치)', triple: '트리플(숫자+위치+회전)', pz: '관계 퍼즐' };
   const GOAL_MIN = 10;
-  const PZ_COUNT = 6;
+  const PZ_COUNT = PZ_SET;
+  const LURE_RATE = 0.6;
+  const CONF_LABEL = ['찍음', '아마도', '확실함'];
   const MODE_DESC = {
     num: '숫자가 바뀐 양을 기억합니다. 예를 들어 2에서 5로 바뀌면 +3입니다.',
     sp: '점이 이동한 방향과 거리를 기억합니다. 오른쪽 아래로 한 칸 이동하면 (+1, +1)입니다.',
@@ -1120,11 +1659,18 @@ function planSession(history, levels, pzLevel) {
   store.history = Array.isArray(store.history) ? store.history : [];
   store.levels = (store.levels && typeof store.levels === 'object') ? store.levels : {};
   store.pz = (store.pz && typeof store.pz === 'object') ? store.pz : { level: 1, sets: 0 };
+  store.pz.rules = (store.pz.rules && typeof store.pz.rules === 'object') ? store.pz.rules : {};
+  // Data saved before rules were tracked: every kind of an earlier level counts as already introduced.
+  if (!store.pz.seen || typeof store.pz.seen !== 'object') store.pz.seen = pzSeenBelow(Math.max(1, Math.min(PZ_MAX, Number(store.pz.level) || 1)));
+  store.pz.cal = Array.isArray(store.pz.cal) ? store.pz.cal : [];
+  store.exp = (store.exp && typeof store.exp === 'object') ? store.exp : {};
+  store.exp.queue = Array.isArray(store.exp.queue) ? store.exp.queue : [];
+  store.exp.log = Array.isArray(store.exp.log) ? store.exp.log : [];
 
   const state = {
     cfg: null, channels: [], btns: [], total: 0, t: 0, fbMs: 0, trialStart: 0,
     locked: false, evaluated: false, running: false, paused: false, timer: null, nextN: 1,
-    session: null, onNext: null, breathLeft: 0, breathTimer: null, pz: null, pzTimer: null
+    session: null, onNext: null, breathLeft: 0, breathTimer: null, breath: null, pz: null, restLeft: 0, restTimer: null
   };
 
   /* ---------- settings ---------- */
@@ -1147,7 +1693,14 @@ function planSession(history, levels, pzLevel) {
       feedback: $('optFeedback').checked,
       sound: $('optSound').checked,
       auto: $('optAuto').checked,
-      breath: $('optBreath').checked
+      breath: $('optBreath').checked,
+      rest: $('optRest').checked,
+      lure: $('optLure').checked,
+      conf: $('optConf').checked,
+      exp: $('optExp').checked,
+      breathPat: getVal('bpat') === 'sigh' ? 'sigh' : 'slow',
+      breathLen: Number(getVal('blen')) || 30,
+      restLen: Number(getVal('rlen')) || 60
     };
     state.cfg = cfg;
     if (!noSave) {
@@ -1168,9 +1721,16 @@ function planSession(history, levels, pzLevel) {
     if (typeof s.sound === 'boolean') $('optSound').checked = s.sound;
     if (typeof s.auto === 'boolean') $('optAuto').checked = s.auto;
     if (typeof s.breath === 'boolean') $('optBreath').checked = s.breath;
+    if (typeof s.rest === 'boolean') $('optRest').checked = s.rest;
+    if (typeof s.lure === 'boolean') $('optLure').checked = s.lure;
+    if (typeof s.conf === 'boolean') $('optConf').checked = s.conf;
+    if (typeof s.exp === 'boolean') $('optExp').checked = s.exp;
+    if (s.breathPat) setRadio('bpat', s.breathPat);
+    if (s.breathLen) setRadio('blen', s.breathLen);
+    if (s.restLen) setRadio('rlen', s.restLen);
   }
   function showScreen(name) {
-    ['Start', 'Play', 'Result', 'Breath', 'Puzzle'].forEach(function (s) { $('screen' + s).hidden = (s !== name); });
+    ['Start', 'Play', 'Result', 'Breath', 'Puzzle', 'Rest'].forEach(function (s) { $('screen' + s).hidden = (s !== name); });
     window.scrollTo(0, 0);
   }
   function ruleName(r) { return r === 'opp' ? '반대 변화' : '같은 변화'; }
@@ -1264,6 +1824,61 @@ function planSession(history, levels, pzLevel) {
       li.appendChild(left); li.appendChild(right);
       list.appendChild(li);
     });
+    renderLab();
+  }
+
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  // Puzzle rule accuracy, confidence and the self-experiment, under the main records.
+  function renderLab() {
+    const rules = store.pz.rules;
+    const ks = Object.keys(rules).filter(function (k) { return PZ_KIND_NAMES[k] && (rules[k].tn || 0) > 0 && rules[k].n > 0; });
+    $('pzStatsBox').hidden = ks.length === 0;
+    const wrap = $('pzStats');
+    wrap.innerHTML = '';
+    ks.map(function (k) { return { k: k, acc: Math.max(0, 1 - rules[k].e / rules[k].n), tn: rules[k].tn }; })
+      .sort(function (a, b) { return a.acc - b.acc || b.tn - a.tn; })
+      .slice(0, 8)
+      .forEach(function (o) {
+        const row = document.createElement('div');
+        row.className = 'r';
+        const a = document.createElement('span');
+        a.textContent = PZ_KIND_NAMES[o.k];
+        const b = document.createElement('span');
+        b.textContent = pct(o.acc) + ' · ' + o.tn + '회';
+        const bar = document.createElement('i');
+        const fill = document.createElement('b');
+        fill.style.width = Math.round(o.acc * 100) + '%';
+        bar.appendChild(fill);
+        row.appendChild(a); row.appendChild(b); row.appendChild(bar);
+        wrap.appendChild(row);
+      });
+
+    const cal = store.pz.cal.slice(-60);
+    $('metaBox').hidden = cal.length === 0;
+    if (cal.length) {
+      const sure = cal.filter(function (c) { return c[0] === 2; });
+      const sureWrong = sure.filter(function (c) { return !c[1]; }).length;
+      const au = cal.length >= 10 ? auroc2(cal) : null;
+      $('metaSummary').textContent = '최근 ' + cal.length + '문제 · ' +
+        (au === null ? '10문제 이상 모이고 정답과 오답이 모두 있어야 판별력을 계산합니다.' : '판별력 ' + au.toFixed(2) + ' (0.5는 확신도가 정답과 오답을 못 가려내는 수준, 1은 완벽)') +
+        ' · 「확실함」 ' + sure.length + '문제 중 틀림 ' + sureWrong + '문제';
+    }
+
+    const st = expStats(store.exp.log);
+    $('expBox').hidden = st.cr.n + st.no.n === 0;
+    if (st.cr.n + st.no.n) {
+      const so = function (x) { return (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)); };
+      let txt = '확신도를 물은 세트 ' + st.cr.n + '개, 묻지 않은 세트 ' + st.no.n + '개';
+      if (st.cr.n && st.no.n) txt += ' · 평균 정답률 ' + pct(st.cr.mean) + ' 대 ' + pct(st.no.mean);
+      if (st.cr.n < 6 || st.no.n < 6) txt += '. 조건마다 6세트 이상 모이면 차이와 95% 구간을 계산합니다.';
+      else {
+        txt += '. 차이 ' + so(st.diff) + '%p, 95% 구간 ' + so(st.lo) + ' ~ ' + so(st.hi) + '%p. ';
+        txt += st.lo > 0 ? '확신도를 물을 때 더 잘 푸는 쪽으로 보입니다.'
+          : (st.hi < 0 ? '확신도를 물을 때 덜 잘 푸는 쪽으로 보입니다.' : '구간이 0을 포함하므로 아직 차이가 있다고 보기 어렵습니다.');
+        txt += ' 조건은 무작위로 정해서 레벨이 오르내린 영향은 양쪽에 고르게 나뉩니다.';
+      }
+      $('expSummary').textContent = txt;
+    }
   }
 
   let resetArmed = false, resetTimer = null;
@@ -1279,6 +1894,9 @@ function planSession(history, levels, pzLevel) {
     resetArmed = false;
     b.textContent = '기록 지우기';
     store.history = [];
+    store.pz.rules = {};
+    store.pz.cal = [];
+    store.exp.log = [];
     saveStore();
     renderRecords();
   }
@@ -1320,7 +1938,9 @@ function planSession(history, levels, pzLevel) {
     state.channels = channelsFor(cfg.mode).map(function (m) {
       return {
         mode: m,
-        seq: generate(m, cfg.n, Math.random, cfg.rule, cfg.scorable),
+        seq: generate(m, cfg.n, Math.random, cfg.rule, cfg.scorable, cfg.lure ? LURE_RATE : 0),
+        lureN: 0,
+        lureFA: 0,
         pressed: false,
         pressT: null,
         rts: [],
@@ -1406,6 +2026,10 @@ function planSession(history, levels, pzLevel) {
         const target = isTarget(ch.mode, ch.seq, t, n, cfg.rule);
         const kind = target ? (ch.pressed ? 'hit' : 'miss') : (ch.pressed ? 'fa' : 'cr');
         ch.stats[kind]++;
+        if (!target && isLure(ch.mode, ch.seq, t, n, cfg.rule)) {
+          ch.lureN++;
+          if (ch.pressed) ch.lureFA++;
+        }
         if (kind === 'hit' && ch.pressT !== null) ch.rts.push(ch.pressT);
         if (kind === 'miss' || kind === 'fa') bad.push(describeError(ch, kind));
       });
@@ -1462,7 +2086,7 @@ function planSession(history, levels, pzLevel) {
   function quit() {
     clearTimeout(state.timer);
     clearTimeout(state.breathTimer);
-    clearTimeout(state.pzTimer);
+    clearTimeout(state.restTimer);
     state.session = null;
     state.running = false;
     state.paused = false;
@@ -1501,11 +2125,17 @@ function planSession(history, levels, pzLevel) {
     const acc = correct / judged;
     const dp = dpSum / chs.length;
     const rtMed = median(allRts);
+    let lureN = 0, lureFA = 0, otherN = 0, otherFA = 0;
+    chs.forEach(function (ch) {
+      lureN += ch.lureN; lureFA += ch.lureFA;
+      otherN += ch.stats.fa + ch.stats.cr - ch.lureN; otherFA += ch.stats.fa - ch.lureFA;
+    });
 
     store.history.unshift({
       ts: Date.now(), mode: cfg.mode, rule: cfg.rule, n: cfg.n, acc: acc, dp: dp,
       c: cSum / chs.length, rt: rtMed === null ? null : Math.round(rtMed),
-      sec: Math.round(state.total * cfg.speed / 1000), speed: cfg.speed, S: cfg.scorable
+      sec: Math.round(state.total * cfg.speed / 1000), speed: cfg.speed, S: cfg.scorable,
+      lure: !!cfg.lure, lu: [lureN, lureFA]
     });
     store.history = store.history.slice(0, 60);
     state.nextN = nextLevel(cfg.n, acc);
@@ -1538,6 +2168,7 @@ function planSession(history, levels, pzLevel) {
       const parts = ['d′ ' + ch.dp.toFixed(1), '반응 경향 ' + styleLabel(ch.c)];
       const med = median(ch.rts);
       if (med !== null) parts.push('정답 반응 ' + (med / 1000).toFixed(1) + '초');
+      if (ch.lureN) parts.push('미끼에 속음 ' + ch.lureFA + '/' + ch.lureN + ' · 다른 비표적 오경보 ' + (ch.stats.fa - ch.lureFA) + '/' + (ch.stats.fa + ch.stats.cr - ch.lureN));
       detail.textContent = parts.join(' · ');
       block.appendChild(detail);
       body.appendChild(block);
@@ -1548,6 +2179,9 @@ function planSession(history, levels, pzLevel) {
     else if (state.nextN < cfg.n) { advice = '정확도가 60% 미만이어서 다음 블록은 N=' + state.nextN + '로 낮춥니다.'; nextLabel = 'N=' + state.nextN + '로 다음 블록'; }
     else if (acc >= 0.85) { advice = '최고 레벨(N=' + MAX_N + ')에서도 정확도가 높습니다. 속도를 줄이거나 직전 자극 표시를 끄거나 모드를 올려 보세요.'; nextLabel = 'N=' + cfg.n + '로 한 번 더'; }
     else { advice = '60~85% 구간이므로 같은 레벨에서 한 번 더 해 봅니다.'; nextLabel = 'N=' + cfg.n + '로 한 번 더'; }
+    if (lureN >= 3 && lureFA / lureN >= 0.4 && lureFA / lureN > (otherN ? otherFA / otherN : 0) + 0.2) {
+      advice += ' 미끼에 자주 속았습니다. 한 칸 앞이나 한 칸 더 전의 변화와 헷갈렸다는 뜻이니, 누르기 전에 정확히 N번째 전의 변화인지 한 번 더 짚어 보세요.';
+    }
     $('resAdvice').textContent = advice;
     $('resHint').hidden = false;
     wireNext(nextLabel, function () { setRadio('n', state.nextN); startBlock(); });
@@ -1646,27 +2280,43 @@ function planSession(history, levels, pzLevel) {
     return MODE_NAMES[it.mode] + (it.rule === 'opp' ? ' · 반대 변화' : '') + ' · N=' + it.n;
   }
   function itemSec(it) {
-    if (it.type === 'puzzle') {
-      const tm = pzTiming(it.level);
-      return tm ? PZ_COUNT * Math.round((tm.view + tm.answer) * 0.7) : PZ_COUNT * (20 + 5 * it.level);
-    }
+    if (it.type === 'puzzle') return PZ_COUNT * (20 + 5 * it.level);
     const speed = Number(getVal('speed')) || 3500;
     const S = Number(getVal('len')) || 20;
     return blockLength(it.n, S) * speed / 1000;
   }
+  function breathCfg() { return { pat: getVal('bpat') === 'sigh' ? 'sigh' : 'slow', len: Number(getVal('blen')) || 30 }; }
+  function fmtSec(sec) {
+    const m = Math.floor(sec / 60), r = sec % 60;
+    return m ? m + '분' + (r ? ' ' + r + '초' : '') : r + '초';
+  }
+  function restLen() { return Number(getVal('rlen')) || 60; }
+  function fmtClock(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function paintLabTexts() {
+    $('restLabel').textContent = '끝나고 ' + fmtSec(restLen()) + ' 조용히 쉬기';
+    const b = breathCfg();
+    $('breathLabel').textContent = '시작 전 ' + (b.pat === 'sigh' ? '주기적 한숨 ' : '느린 호흡 ') + fmtSec(b.len);
+    $('bpatDesc').textContent = b.pat === 'sigh'
+      ? '코로 깊게 들이쉬고 한 번 더 짧게 채운 뒤, 입으로 길게 내쉽니다. 연구에서는 하루 5분씩 했습니다.'
+      : '코로 4초 들이쉬고 6초에 걸쳐 천천히 내쉽니다.';
+  }
   function renderToday() {
+    paintLabTexts();
     const plan = planSession(store.history, store.levels, store.pz.level);
+    const rows = [];
+    if ($('optBreath').checked) { const b = breathCfg(); rows.push({ label: '준비 호흡 · ' + (b.pat === 'sigh' ? '주기적 한숨' : '느린 호흡'), sec: b.len }); }
+    plan.forEach(function (it) { rows.push({ label: itemLabel(it), sec: itemSec(it) }); });
+    if ($('optRest').checked) rows.push({ label: '조용한 휴식', sec: restLen() });
     const list = $('todayList');
     list.innerHTML = '';
     let total = 0;
-    plan.forEach(function (it, i) {
-      const sec = itemSec(it);
-      total += sec;
+    rows.forEach(function (row, i) {
+      total += row.sec;
       const li = document.createElement('li');
       const a = document.createElement('span');
-      a.textContent = (i + 1) + '. ' + itemLabel(it);
+      a.textContent = (i + 1) + '. ' + row.label;
       const b = document.createElement('span');
-      b.textContent = '약 ' + Math.max(1, Math.round(sec / 60)) + '분';
+      b.textContent = row.sec < 60 ? row.sec + '초' : '약 ' + Math.round(row.sec / 60) + '분';
       li.appendChild(a);
       li.appendChild(b);
       list.appendChild(li);
@@ -1709,6 +2359,9 @@ function planSession(history, levels, pzLevel) {
     if (s && s.idx + 1 < s.items.length) {
       $('btnNext').textContent = '다음: ' + itemLabel(s.items[s.idx + 1]);
       state.onNext = function () { s.idx++; startItem(s.items[s.idx]); };
+    } else if (s && $('optRest').checked) {
+      $('btnNext').textContent = fmtSec(restLen()) + ' 조용히 쉬고 마치기';
+      state.onNext = startRest;
     } else if (s) {
       $('btnNext').textContent = '세션 마치기';
       state.onNext = endSession;
@@ -1721,14 +2374,27 @@ function planSession(history, levels, pzLevel) {
   }
 
   /* ---------- breathing ---------- */
+  // Both patterns run on a 10-second cycle so the words, the count and the circle stay in step.
   function paintBreath() {
-    const phase = (30 - state.breathLeft) % 10;
-    $('breathText').textContent = phase < 4 ? '들이쉬세요' : '내쉬세요';
-    $('breathCount').textContent = state.breathLeft + '초';
+    const b = state.breath, cyc = (b.total - state.breathLeft) % 10;
+    $('breathText').textContent = b.pat === 'sigh'
+      ? (cyc < 3 ? '코로 깊게 들이쉬세요' : (cyc < 4 ? '한 번 더 짧게 들이쉬세요' : '입으로 길게 내쉬세요'))
+      : (cyc < 4 ? '들이쉬세요' : '내쉬세요');
+    $('breathCount').textContent = fmtSec(state.breathLeft);
   }
   function startBreath() {
-    state.breathLeft = 30;
+    const b = breathCfg();
+    state.breath = { pat: b.pat, total: b.len };
+    state.breathLeft = b.len;
+    $('breathHow').textContent = b.pat === 'sigh'
+      ? '주기적 한숨: 코로 3초 깊게 들이쉬고, 1초 더 짧게 채운 뒤, 입으로 6초 동안 길게 내쉽니다.'
+      : '코로 4초 들이쉬고, 6초에 걸쳐 천천히 내쉽니다.';
+    const c = $('breathCircle');
+    c.className = 'breath-circle' + (b.pat === 'sigh' ? ' sigh' : '');
     showScreen('Breath');
+    c.style.animation = 'none';
+    void c.offsetWidth;
+    c.style.animation = '';
     paintBreath();
     clearTimeout(state.breathTimer);
     state.breathTimer = setTimeout(breathTick, 1000);
@@ -1745,6 +2411,26 @@ function planSession(history, levels, pzLevel) {
     else showScreen('Start');
   }
 
+  /* ---------- quiet rest after a session ---------- */
+  function startRest() {
+    state.restLeft = restLen();
+    $('restCount').textContent = fmtClock(state.restLeft);
+    showScreen('Rest');
+    clearTimeout(state.restTimer);
+    state.restTimer = setTimeout(restTick, 1000);
+  }
+  function restTick() {
+    state.restLeft--;
+    $('restCount').textContent = fmtClock(Math.max(0, state.restLeft));
+    if (state.restLeft <= 0) {
+      if ($('optSound').checked) { initAudio(); beep(523, 0.3); }
+      buzz();
+      endSession();
+      return;
+    }
+    state.restTimer = setTimeout(restTick, 1000);
+  }
+
   /* ---------- relational puzzle ---------- */
   function pzSVG(t, names, q) {
     const font = 'font-family="IBM Plex Mono, ui-monospace, monospace" font-weight="600" text-anchor="middle" fill="currentColor"';
@@ -1758,154 +2444,224 @@ function planSession(history, levels, pzLevel) {
       ? '<text x="50" y="94" font-size="22" ' + font + '>' + t.num + '</text>'
       : '<text x="50" y="66" font-size="46" ' + font + '>' + t.num + '</text>';
     if (has('dots')) {
-      for (let i = 0; i < t.dots; i++) s += '<circle cx="' + (50 + (i - (t.dots - 1) / 2) * 14) + '" cy="9" r="4.5" fill="currentColor"/>';
+      for (let i = 0; i < t.dots; i++) {
+        s += solo
+          ? '<circle cx="' + (50 + (i - (t.dots - 1) / 2) * 22) + '" cy="50" r="8" fill="currentColor"/>'
+          : '<circle cx="' + (50 + (i - (t.dots - 1) / 2) * 14) + '" cy="9" r="4.5" fill="currentColor"/>';
+      }
     }
     if (has('tick')) {
-      for (let i = 0; i < t.tick; i++) s += '<rect x="86" y="' + (24 + i * 12) + '" width="9" height="9" fill="currentColor"/>';
+      for (let i = 0; i < t.tick; i++) {
+        s += solo
+          ? '<rect x="43" y="' + (50 - (t.tick * 18 - 4) / 2 + i * 18) + '" width="14" height="14" fill="currentColor"/>'
+          : '<rect x="86" y="' + (24 + i * 12) + '" width="9" height="9" fill="currentColor"/>';
+      }
     }
     return s + '</svg>';
   }
+  // Self-experiment arms come in shuffled pairs, so the two conditions stay balanced over time.
+  function nextArm() {
+    if (!store.exp.queue.length) store.exp.queue = Math.random() < 0.5 ? ['cr', 'no'] : ['no', 'cr'];
+    return store.exp.queue.shift();
+  }
   function startPuzzleSet() {
     const level = Math.max(1, Math.min(PZ_MAX, Number(store.pz.level) || 1));
-    const set = [];
-    for (let k = 0; k < PZ_COUNT; k++) set.push(pzGenerate(level));
+    const intro = pzNextIntro(level, store.pz.seen);
+    if (intro) store.pz.seen[intro] = true;
+    const items = pzPlanSet(level, Math.random, { intro: intro, weights: pzKindWeights(store.pz.rules, store.pz.seen, Date.now()) });
+    let arm = null, ask = $('optConf').checked;
+    if ($('optExp').checked) { arm = nextArm(); ask = arm === 'cr'; }
+    saveStore();
     state.running = false;
-    state.pz = { level: level, puzzles: set, i: 0, results: [], t0: 0, answered: false, btns: [], timing: null, phase: 'answer', left: 0, paused: false };
+    state.pz = { level: level, items: items, i: 0, results: [], t0: 0, answered: false, btns: [], sel: -1, ask: ask, arm: arm };
     showScreen('Puzzle');
     showPuzzle();
   }
+  function isScored(it) { return it.type === 'matrix' || it.type === 'analog'; }
+  function scoredBefore(i) {
+    let c = 0;
+    for (let j = 0; j < i; j++) if (isScored(state.pz.items[j])) c++;
+    return c;
+  }
+  function soloSVG(name, v) { const t = {}; t[name] = v; return pzSVG(t, [name], false); }
   function showPuzzle() {
-    const pz = state.pz, p = pz.puzzles[pz.i];
+    const pz = state.pz, it = pz.items[pz.i];
     pz.answered = false;
     pz.btns = [];
+    pz.sel = -1;
     pz.t0 = Date.now();
-    $('pzProg').textContent = '문제 ' + (pz.i + 1) + ' / ' + PZ_COUNT + ' · 레벨 ' + pz.level;
-    const tm = pzTiming(pz.level);
-    $('pzPrompt').textContent = '규칙을 찾아 빈칸에 들어갈 그림을 고르세요.' + (tm
-      ? (tm.view > 0 ? ' 그림은 ' + tm.view + '초 동안만 보이고, 가려진 뒤 ' + tm.answer + '초 안에 답해야 합니다.' : ' 제한 시간은 ' + tm.answer + '초입니다.')
-      : '');
+    const tag = it.type === 'worked' ? '새 규칙 예제' : (it.type === 'practice' ? '연습 문제' : '문제 ' + (scoredBefore(pz.i) + 1) + ' / ' + PZ_COUNT);
+    $('pzProg').textContent = tag + ' · 레벨 ' + pz.level;
+    $('pzGrid').innerHTML = '';
+    $('pzGrid').setAttribute('aria-label', it.type === 'analog' ? '예시 그림 3×3' : '3×3 규칙 퍼즐');
+    $('pzOpts').innerHTML = '';
+    $('pzOpts').className = 'pzopts';
+    $('pzOpts').hidden = false;
+    $('pzWork').hidden = true;
+    $('pzConf').hidden = true;
+    $('pzFb').textContent = '';
+    $('pzFb').className = 'feedback';
+    $('pzDiag').textContent = '';
+    $('pzDiag').hidden = true;
+    $('pzExplain').textContent = '';
+    $('btnPzNext').hidden = true;
+    if (it.type === 'worked') showWorked(it.w);
+    else if (it.type === 'analog') showAnalog(it.p);
+    else showMatrix(it.p, it.type === 'practice');
+  }
+  function fillGrid(cells, names, hideLast, markLast) {
     const grid = $('pzGrid');
-    grid.classList.remove('covered');
-    grid.innerHTML = '';
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 3; c++) {
         const cell = document.createElement('div');
-        const isQ = (r === 2 && c === 2);
-        cell.className = 'pzcell' + (isQ ? ' q' : '');
-        cell.innerHTML = pzSVG(p.cells[r][c], p.names, isQ);
+        const last = r === 2 && c === 2;
+        cell.className = 'pzcell' + (last && hideLast ? ' q' : '') + (last && markLast ? ' ans' : '');
+        cell.innerHTML = pzSVG(cells[r][c], names, last && hideLast);
         grid.appendChild(cell);
       }
     }
-    const opts = $('pzOpts');
-    opts.innerHTML = '';
-    p.options.forEach(function (t, k) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pzopt';
-      b.innerHTML = pzSVG(t, p.names, false);
-      b.setAttribute('aria-label', '보기 ' + (k + 1));
-      b.addEventListener('click', function () { answerPuzzle(k, b); });
-      opts.appendChild(b);
-      pz.btns.push(b);
+  }
+  function addOption(html, k) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pzopt';
+    b.innerHTML = html;
+    b.setAttribute('aria-label', '보기 ' + (k + 1));
+    b.addEventListener('click', function () { onOption(k); });
+    $('pzOpts').appendChild(b);
+    state.pz.btns.push(b);
+  }
+  function askHint() { return state.pz.ask ? ' 고른 뒤 확신 정도를 누르면 채점됩니다.' : ''; }
+  function showMatrix(p, practice) {
+    $('pzPrompt').textContent = (practice ? '방금 본 규칙 하나만 쓰는 연습 문제입니다. ' : '') + '규칙을 찾아 빈칸에 들어갈 그림을 고르세요.' + askHint();
+    fillGrid(p.cells, p.names, true, false);
+    p.options.forEach(function (t, k) { addOption(pzSVG(t, p.names, false), k); });
+  }
+  function showAnalog(p) {
+    $('pzPrompt').textContent = '구조 유추: 위 ' + PZ_ATTR[p.A].label + ' 예시와 같은 규칙을 따르는 ' + PZ_ATTR[p.B].label + ' 그림을 고르세요. 겉모양이 아니라 칸 사이의 관계를 비교합니다.' + askHint();
+    const cells = p.ex.g.map(function (row) { return row.map(function (v) { const t = {}; t[p.A] = v; return t; }); });
+    fillGrid(cells, [p.A], false, false);
+    $('pzOpts').className = 'pzopts analog';
+    p.options.forEach(function (o, k) {
+      let h = '<span class="mini">';
+      o.g.forEach(function (row) { row.forEach(function (v) { h += '<span>' + soloSVG(p.B, v) + '</span>'; }); });
+      addOption(h + '</span>', k);
     });
-    $('pzFb').textContent = '';
-    $('pzFb').className = 'feedback';
-    $('pzExplain').textContent = '';
-    $('btnPzNext').hidden = true;
-    startPzTimer();
   }
-  function paintPzTimer(restartBar) {
+  function showWorked(w) {
+    $('pzPrompt').textContent = '새 규칙 「' + PZ_KIND_NAMES[w.kind] + '」 예제입니다. 풀이를 먼저 읽고, 바로 같은 규칙의 연습 문제를 풉니다.';
+    fillGrid(w.cells, w.names, false, true);
+    const ol = $('pzWork');
+    ol.innerHTML = '';
+    w.lines.forEach(function (line) {
+      const li = document.createElement('li');
+      li.textContent = line;
+      ol.appendChild(li);
+    });
+    ol.hidden = false;
+    $('pzOpts').hidden = true;
+    state.pz.answered = true;
+    $('btnPzNext').textContent = '연습 문제 풀기';
+    $('btnPzNext').hidden = false;
+  }
+  function onOption(k) {
     const pz = state.pz;
-    $('pzTimer').textContent = pz.phase === 'view'
-      ? '관찰 ' + pz.left + '초 · 이후 그림이 가려지고 보기가 열립니다'
-      : '답하기 ' + pz.left + '초' + (pz.timing.view > 0 ? ' · 그림이 가려졌습니다' : '');
-    if (restartBar) {
-      const bar = $('pzBar');
-      bar.classList.remove('run');
-      void bar.offsetWidth;
-      bar.style.animationPlayState = 'running';
-      bar.style.setProperty('--dur', (pz.left * 1000) + 'ms');
-      bar.classList.add('run');
-    }
+    if (!pz || pz.answered) return;
+    if (!pz.ask) { settlePuzzle(k, null); return; }
+    pz.sel = k;
+    pz.btns.forEach(function (b, j) {
+      if (j === k) b.classList.add('sel'); else b.classList.remove('sel');
+      b.setAttribute('aria-pressed', j === k ? 'true' : 'false');
+    });
+    $('pzConf').hidden = false;
   }
-  function startPzTimer() {
+  function onConfidence(c) {
     const pz = state.pz;
-    clearTimeout(state.pzTimer);
-    pz.timing = pzTiming(pz.level);
-    pz.paused = false;
-    $('pzTimerRow').hidden = !pz.timing;
-    if (!pz.timing) return;
-    pz.phase = pz.timing.view > 0 ? 'view' : 'answer';
-    pz.left = pz.phase === 'view' ? pz.timing.view : pz.timing.answer;
-    pz.btns.forEach(function (b) { b.disabled = (pz.phase === 'view'); });
-    paintPzTimer(true);
-    state.pzTimer = setTimeout(pzTick, 1000);
+    if (!pz || pz.answered || pz.sel < 0) return;
+    settlePuzzle(pz.sel, c);
   }
-  function pzTick() {
-    const pz = state.pz;
-    if (!pz || pz.answered || pz.paused) return;
-    pz.left--;
-    if (pz.left <= 0) {
-      if (pz.phase === 'view') {
-        pz.phase = 'answer';
-        pz.left = pz.timing.answer;
-        $('pzGrid').classList.add('covered');
-        pz.btns.forEach(function (b) { b.disabled = false; });
-        paintPzTimer(true);
-        state.pzTimer = setTimeout(pzTick, 1000);
-      } else {
-        settlePuzzle(-1, null);
-      }
-      return;
-    }
-    paintPzTimer(false);
-    state.pzTimer = setTimeout(pzTick, 1000);
+  // Rule stats with a short memory (old answers fade by 10% per new one). A wrong matrix answer counts only
+  // against the attributes where the chosen option was off; the rest of that option tells nothing.
+  function recordRules(p, k, ok) {
+    const now = Date.now();
+    const touch = function (kind, err) {
+      const r = store.pz.rules[kind] || { n: 0, e: 0, tn: 0, te: 0, last: 0 };
+      r.n = Math.round((r.n * 0.9 + 1) * 1000) / 1000;
+      r.e = Math.round((r.e * 0.9 + (err ? 1 : 0)) * 1000) / 1000;
+      r.tn = (r.tn || 0) + 1;
+      r.te = (r.te || 0) + (err ? 1 : 0);
+      r.last = now;
+      store.pz.rules[kind] = r;
+    };
+    if (p.type === 'analog') { touch(p.kind, !ok); return []; }
+    if (ok) { p.attrs.forEach(function (a) { touch(a.kind, false); }); return []; }
+    const bad = pzDiagnose(p, k);
+    bad.forEach(function (a) { touch(a.kind, true); });
+    return bad;
   }
-  function answerPuzzle(k, btn) {
-    const pz = state.pz;
-    if (!pz || (pz.timing && pz.phase === 'view')) return;
-    settlePuzzle(k, btn);
-  }
-  // k < 0 means the time ran out.
-  function settlePuzzle(k, btn) {
+  function settlePuzzle(k, conf) {
     const pz = state.pz;
     if (!pz || pz.answered) return;
     pz.answered = true;
-    clearTimeout(state.pzTimer);
-    if (pz.timing) $('pzBar').style.animationPlayState = 'paused';
-    $('pzGrid').classList.remove('covered');
-    const p = pz.puzzles[pz.i];
-    const timedOut = k < 0;
-    const ok = !timedOut && k === p.correct;
-    const sec = timedOut ? pz.timing.view + pz.timing.answer : (Date.now() - pz.t0) / 1000;
-    pz.results.push({ ok: ok, timeout: timedOut, sec: sec, explain: p.explain });
+    const it = pz.items[pz.i], p = it.p;
+    const ok = k === p.correct;
+    const hasConf = conf === 0 || conf === 1 || conf === 2;
+    const bad = recordRules(p, k, ok);
+    let diag = '';
+    if (!ok) {
+      if (p.type === 'analog') diag = '고른 그림의 구조는 「' + PZ_KIND_NAMES[p.options[k].kind] + '」이고, 예시의 구조는 「' + PZ_KIND_NAMES[p.kind] + '」입니다.';
+      else if (bad.length) diag = '어긋난 규칙: ' + bad.map(function (a) { return PZ_ATTR[a.name].label + '(' + PZ_KIND_NAMES[a.kind] + ')'; }).join(', ');
+    }
+    const hc = !ok && conf === 2;
+    // For review: the rules that were misapplied (matrix) or the two structures that were confused (analogy).
+    const brief = ok ? '' : (p.type === 'analog' ? diag : '어긋난 규칙 → ' + bad.map(pzDescribe).join(' / '));
+    if (isScored(it)) {
+      pz.results.push({ ok: ok, sec: (Date.now() - pz.t0) / 1000, conf: hasConf ? conf : null, type: p.type, brief: brief });
+      if (hasConf) {
+        store.pz.cal.push([conf, ok ? 1 : 0]);
+        if (store.pz.cal.length > 200) store.pz.cal = store.pz.cal.slice(-200);
+      }
+    }
+    saveStore();
+    $('pzConf').hidden = true;
     pz.btns.forEach(function (x, j) {
       x.disabled = true;
+      x.classList.remove('sel');
       if (j === p.correct) x.classList.add('right');
     });
-    if (!ok && btn) btn.classList.add('wrong');
-    $('pzFb').textContent = timedOut ? '시간 초과' : (ok ? '정답' : '오답');
+    if (!ok && pz.btns[k]) pz.btns[k].classList.add('wrong');
+    $('pzFb').textContent = (ok ? '정답' : '오답') + (hc ? ' · 확신 오류' : '') + (it.type === 'practice' ? ' (연습)' : '');
     $('pzFb').className = 'feedback ' + (ok ? 'ok' : 'bad');
+    $('pzDiag').textContent = diag + (hc ? ' 확신했던 답이 틀렸을 때는 아래 설명을 꼼꼼히 보면 오히려 더 잘 고쳐지는 경향이 있습니다.' : '');
+    $('pzDiag').hidden = !diag && !hc;
     $('pzExplain').textContent = '규칙 · ' + p.explain;
-    $('btnPzNext').textContent = pz.i < PZ_COUNT - 1 ? '다음 문제' : '결과 보기';
+    $('btnPzNext').textContent = pz.i < pz.items.length - 1 ? '다음 문제' : '결과 보기';
     $('btnPzNext').hidden = false;
   }
   function nextPuzzle() {
     const pz = state.pz;
     if (!pz || !pz.answered) return;
     pz.i++;
-    if (pz.i >= PZ_COUNT) finishPuzzleSet();
+    if (pz.i >= pz.items.length) finishPuzzleSet();
     else showPuzzle();
   }
   function finishPuzzleSet() {
-    const pz = state.pz, level = pz.level;
-    const right = pz.results.filter(function (r) { return r.ok; }).length;
-    const acc = right / PZ_COUNT;
-    const secs = pz.results.map(function (r) { return r.sec; });
+    const pz = state.pz, level = pz.level, R = pz.results;
+    const n = R.length || 1;
+    const right = R.filter(function (r) { return r.ok; }).length;
+    const acc = right / n;
+    const secs = R.map(function (r) { return r.sec; });
     const totalSec = secs.reduce(function (a, b) { return a + b; }, 0);
-    const med = median(secs);
-    store.history.unshift({ ts: Date.now(), mode: 'pz', rule: 'same', n: level, acc: acc, dp: 0, sec: Math.round(totalSec), rt: Math.round(med * 1000) });
+    const med = median(secs) || 0;
+    const now = Date.now();
+    const entry = { ts: now, mode: 'pz', rule: 'same', n: level, acc: acc, dp: 0, sec: Math.round(totalSec), rt: Math.round(med * 1000) };
+    if (pz.arm) entry.arm = pz.arm;
+    store.history.unshift(entry);
     store.history = store.history.slice(0, 60);
+    if (pz.arm) {
+      store.exp.log.push({ ts: now, arm: pz.arm, acc: acc, lv: level });
+      if (store.exp.log.length > 300) store.exp.log = store.exp.log.slice(-300);
+    }
     let next = level;
     if (right >= 5) next = Math.min(PZ_MAX, level + 1);
     else if (right <= 3) next = Math.max(1, level - 1);
@@ -1914,23 +2670,53 @@ function planSession(history, levels, pzLevel) {
     saveStore();
 
     $('resAcc').textContent = Math.round(acc * 100) + '%';
-    $('resSub').textContent = '관계 퍼즐 · 레벨 ' + level + ' · ' + PZ_COUNT + '문제 중 ' + right + '문제 정답 · 풀이 시간 중앙값 ' + Math.round(med) + '초';
+    $('resSub').textContent = '관계 퍼즐 · 레벨 ' + level + ' · ' + n + '문제 중 ' + right + '문제 정답 · 풀이 시간 중앙값 ' + Math.round(med) + '초' +
+      (pz.arm ? ' · 자기 실험: 이번 세트는 확신도를 ' + (pz.arm === 'cr' ? '물었습니다' : '묻지 않았습니다') : '');
     const body = $('resBody');
     body.innerHTML = '';
     const list = document.createElement('div');
     list.className = 'pzlist';
-    pz.results.forEach(function (r, i) {
-      const line = document.createElement('p');
-      line.className = 'hint';
-      line.textContent = (i + 1) + '. ' + (r.timeout ? '시간 초과' : (r.ok ? '정답' : '오답')) + ' · ' + r.explain;
-      list.appendChild(line);
-    });
+    const line = function (r, i) {
+      const el = document.createElement('p');
+      el.className = 'hint';
+      el.textContent = (i + 1) + '. ' + (r.type === 'analog' ? '[유추] ' : '') + (r.ok ? '정답' : '오답') +
+        (r.conf !== null ? ' · ' + CONF_LABEL[r.conf] : '') + (r.brief ? ' · ' + r.brief : '');
+      return el;
+    };
+    const title = function (text) {
+      const el = document.createElement('p');
+      el.className = 'chtitle';
+      el.textContent = text;
+      return el;
+    };
+    const hcIdx = [];
+    R.forEach(function (r, i) { if (!r.ok && r.conf === 2) hcIdx.push(i); });
+    if (hcIdx.length) {
+      list.appendChild(title('확신 오류 ' + hcIdx.length + '개 · 먼저 다시 보세요'));
+      const note = document.createElement('p');
+      note.className = 'hint';
+      note.textContent = '확신했는데 틀린 답은 정답과 규칙을 확인하면 오히려 더 잘 고쳐지는 경향이 있습니다(과잉수정 효과).';
+      list.appendChild(note);
+      hcIdx.forEach(function (i) { list.appendChild(line(R[i], i)); });
+      list.appendChild(title('나머지 문제'));
+    }
+    R.forEach(function (r, i) { if (hcIdx.indexOf(i) < 0) list.appendChild(line(r, i)); });
+    const rated = R.filter(function (r) { return r.conf !== null; });
+    if (rated.length) {
+      const cal = document.createElement('p');
+      cal.className = 'hint';
+      cal.textContent = '확신도별 정답: ' + [2, 1, 0].map(function (c) {
+        const g = rated.filter(function (r) { return r.conf === c; });
+        return CONF_LABEL[c] + ' ' + g.filter(function (r) { return r.ok; }).length + '/' + g.length;
+      }).join(' · ');
+      list.appendChild(cal);
+    }
     body.appendChild(list);
     $('resHint').hidden = true;
     let advice, label;
     if (next > level) { advice = '6문제 중 5문제 이상 맞혀서 다음 퍼즐은 레벨 ' + next + '로 올립니다.'; label = '레벨 ' + next + ' 퍼즐 계속'; }
     else if (next < level) { advice = '정답이 3문제 이하여서 다음 퍼즐은 레벨 ' + next + '로 낮춥니다.'; label = '레벨 ' + next + ' 퍼즐 계속'; }
-    else { advice = '같은 레벨에서 한 번 더 풀어 봅니다. 틀린 문제는 위의 규칙 설명을 먼저 읽어 보세요.'; label = '레벨 ' + next + ' 퍼즐 한 번 더'; }
+    else { advice = '같은 레벨에서 한 번 더 풀어 봅니다. 틀린 규칙은 다음 세트에 더 자주 나옵니다.'; label = '레벨 ' + next + ' 퍼즐 한 번 더'; }
     $('resAdvice').textContent = advice;
     wireNext(label, startPuzzleSet);
     showScreen('Result');
@@ -1941,6 +2727,16 @@ function planSession(history, levels, pzLevel) {
   $('btnSession').addEventListener('click', startSession);
   $('btnPuzzle').addEventListener('click', function () { state.session = null; startPuzzleSet(); });
   $('btnBreathSkip').addEventListener('click', endBreath);
+  $('btnRestSkip').addEventListener('click', function () { clearTimeout(state.restTimer); endSession(); });
+  Array.prototype.forEach.call(document.querySelectorAll('#pzConf button[data-c]'), function (b) {
+    b.addEventListener('click', function () { onConfidence(Number(b.getAttribute('data-c'))); });
+  });
+  // Options outside the block form: save at once and refresh the session plan.
+  function onLabChange() { readSettings(); renderToday(); }
+  ['optBreath', 'optRest', 'optConf', 'optExp', 'optLure'].forEach(function (id) { $(id).addEventListener('change', onLabChange); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="bpat"], input[name="blen"], input[name="rlen"]'), function (el) {
+    el.addEventListener('change', onLabChange);
+  });
   $('btnPzNext').addEventListener('click', nextPuzzle);
   $('btnPzQuit').addEventListener('click', quit);
   $('btnQuit').addEventListener('click', quit);
@@ -1966,24 +2762,12 @@ function planSession(history, levels, pzLevel) {
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && state.running) pause();
-    // A timed puzzle stops its clock while the page is in the background and continues when it returns.
-    const pz = state.pz;
-    if (pz && pz.timing && !pz.answered && $('screenPuzzle').hidden === false) {
-      if (document.hidden) {
-        pz.paused = true;
-        clearTimeout(state.pzTimer);
-        $('pzBar').style.animationPlayState = 'paused';
-      } else if (pz.paused) {
-        pz.paused = false;
-        $('pzBar').style.animationPlayState = 'running';
-        state.pzTimer = setTimeout(pzTick, 1000);
-      }
-    }
   });
   $('settings').addEventListener('change', function (e) {
     const t = e && e.target;
     if (t && (t.name === 'mode' || t.name === 'rule' || t.id === 'optAuto')) applyAutoLevel();
     updateDescriptions();
+    readSettings();
   });
 
   applySaved();
