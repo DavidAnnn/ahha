@@ -20,7 +20,7 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 </style>
 <title>관계형 N-Back</title>
-<meta name="claude:search" content="관계형 n-back 작업기억 연습과 3×3 관계 퍼즐을 하는 한국어 연습 도구입니다. 숫자·위치·화살표가 바뀐 양을 N번 전의 변화와 비교해 버튼을 누르고, 행렬 추론 퍼즐과 구조 유추 문제를 풉니다. 파란 강조색의 차분한 한 열 화면에 오늘의 세션, 기록 막대그래프, 규칙별 정답률, 연구 근거 목록이 있습니다. 듀얼 n-back, 브레인 트레이닝, 레이븐 행렬 추론과 비슷한 형식입니다.">
+<meta name="claude:search" content="관계형 n-back 작업기억 연습과 3×3 관계 퍼즐을 하는 한국어 연습 도구입니다. 숫자·위치·화살표가 바뀐 양을 N번 전의 변화와 비교해 버튼을 누르고, 행렬 추론 퍼즐과 구조 유추 문제를 풉니다. 파란 강조색의 차분한 한 열 화면에 오늘의 세션, 컨디션 체크, 거꾸로 숫자 폭 전이 점검, 최근 2주 변화와 확신도별 정답률 기록, 연구 142편 목록이 있습니다. 듀얼 n-back, 브레인 트레이닝, 레이븐 행렬 추론과 비슷한 형식입니다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* Layout: one narrow column that moves between settings, trial and result. The stimulus card is the only large object; everything else stays quiet. */
@@ -265,6 +265,43 @@ button { font: inherit; color: inherit; }
 .research .lvl { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); }
 .research .src { font-size: 13px; color: var(--muted); }
 
+/* Plan line, transfer check */
+.plan { display: flex; flex-direction: column; gap: 6px; }
+.plan label { font-size: 14px; font-weight: 700; }
+.plan input { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.plan input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.spanintro, .spanstage { display: flex; flex-direction: column; gap: 14px; }
+.spanshow { display: grid; place-items: center; min-height: 150px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 88px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.spanentry { min-height: 40px; margin: 0; text-align: center; font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.08em; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.keypad button { min-height: 56px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 22px; font-weight: 700; cursor: pointer; }
+.keypad button[data-d="del"] { font-size: 16px; }
+.keypad button.ok { grid-column: span 2; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 18px; }
+.keypad button:disabled { opacity: 0.45; cursor: default; }
+.keypad button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.trendrow { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.trendrow span:first-child { min-width: 0; }
+.trendrow span:last-child { font-family: var(--font-mono); white-space: nowrap; }
+.trendhead { margin: 8px 0 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.trendhead:first-child { margin-top: 0; }
+
+/* Research library */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chips button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.libfilters { display: flex; flex-direction: column; gap: 10px; }
+.liblist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.liblist li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.liblist .ttl { font-weight: 700; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.liblist a.ttl { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.liblist .meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.liblist .find { font-size: 15px; }
+.liblist .use { font-size: 14px; color: var(--muted); }
+.liblist .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.liblist .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); }
+.liblist .tag.on { background: var(--accent); color: var(--accent-ink); }
+
 /* Quiet rest */
 .rest { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 48px 0 12px; text-align: center; }
 .breath-circle.sigh { animation-name: sigh; }
@@ -296,17 +333,29 @@ button { font: inherit; color: inherit; }
       </div>
       <label class="check" for="optBreath">
         <input type="checkbox" id="optBreath" checked>
-        <span><span id="breathLabel">시작 전 느린 호흡 30초</span><small>길게 내쉬는 호흡은 기분과 각성 조절에 도움이 된다는 연구가 있지만, 작업기억을 높인다는 근거는 없습니다. 방식과 길이는 아래 연구 기반 옵션에서 바꿉니다.</small></span>
+        <span><span id="breathLabel">시작 전 느린 호흡 30초</span><small>호흡 훈련이 스트레스를 조금 줄인다는 메타분석이 있지만, 작업기억을 높인다는 근거는 없습니다. 방식과 길이는 아래 연구 기반 옵션에서 바꿉니다.</small></span>
       </label>
       <label class="check" for="optRest">
         <input type="checkbox" id="optRest">
-        <span><span id="restLabel">끝나고 1분 조용히 쉬기</span><small>배운 직후 눈을 감고 쉬면 기억이 더 남는다는 메타분석이 있지만, 건강한 젊은 성인에서는 효과가 작았습니다. 연구에서 쉰 시간은 대개 10분 안팎이었습니다.</small></span>
+        <span><span id="restLabel">끝나고 1분 조용히 쉬기</span><small>배운 직후 눈을 감고 쉬면 기억이 더 남는다는 메타분석이 있지만, 건강한 젊은 성인에서는 효과가 작았고 실력이 는다는 근거는 아닙니다. 연구에서 쉰 시간은 대개 10분 안팎이었습니다.</small></span>
       </label>
       <div class="actions">
         <button type="button" class="btn primary" id="btnSession">세션 시작</button>
         <button type="button" class="btn" id="btnPuzzle">관계 퍼즐만 하기</button>
       </div>
       <p class="hint">한 가지 모드만 몰아서 하면 그 과제의 요령만 늘기 쉬워서, 오래 안 한 모드부터 번갈아 하도록 구성했습니다. 마지막에는 규칙을 설명해 주는 관계 퍼즐이 들어갑니다.</p>
+      <p class="hint">시작 전에 휴대폰 알림을 끄고, 가사 있는 음악은 꺼 두세요.</p>
+      <div class="plan">
+        <label for="planText">실천 계획 · 언제, 어디서 할지 한 줄로 정해 두세요</label>
+        <input type="text" id="planText" maxlength="60" autocomplete="off" placeholder="예: 아침 커피를 마신 뒤 식탁에서">
+        <p class="hint">습관이 자리 잡는 데는 평균 두 달 안팎이 걸리고 사람마다 차이가 큽니다.</p>
+      </div>
+    </div>
+
+    <div class="labbox" id="spanCard">
+      <p class="chtitle">전이 점검 · 거꾸로 숫자 폭</p>
+      <p class="hint" id="spanStatus"></p>
+      <button type="button" class="btn" id="btnSpan">전이 점검 하기 (약 3분)</button>
     </div>
 
     <div class="example" role="group" aria-label="N=2 예시">
@@ -396,6 +445,14 @@ button { font: inherit; color: inherit; }
           <input type="checkbox" id="optExp">
           <span>자기 실험: 확신도 묻기가 내 퍼즐 성적을 바꾸는지<small>켜면 퍼즐 세트마다 확신도를 묻는 조건과 묻지 않는 조건이 무작위로 번갈아 정해지고, 기록에 두 조건의 정답률 차이가 나옵니다.</small></span>
         </label>
+        <label class="check" for="optCond">
+          <input type="checkbox" id="optCond" checked>
+          <span>세션 전 컨디션 체크<small>지난밤 잠, 지금 피로, 최근 운동을 한 번씩 고릅니다. 기록에 컨디션별로 내 평소와 비교한 점수가 나옵니다.</small></span>
+        </label>
+        <label class="check" for="optThink">
+          <input type="checkbox" id="optThink">
+          <span>퍼즐에서 먼저 답 떠올리기<small>보기를 가린 채 빈칸을 먼저 추론하고, 버튼을 눌러 보기를 펼칩니다. 보기부터 훑는 습관을 줄이는 연습 방식이며, 효과가 검증되지는 않았습니다.</small></span>
+        </label>
         <label class="check" for="optLure">
           <input type="checkbox" id="optLure">
           <span>n-back 미끼 시행 늘리기<small>N번 전이 아니라 N−1번 전이나 N+1번 전의 변화와 같은 시도를 일부러 섞습니다. 꺼 두어도 우연히 생긴 미끼에 속은 비율은 결과에 나옵니다.</small></span>
@@ -431,16 +488,26 @@ button { font: inherit; color: inherit; }
       <h2>내 기록</h2>
       <p class="rec-sum" id="recSummary"></p>
       <div class="chart" id="recChart" role="img" aria-label=""></div>
-      <p class="hint">막대는 최근 블록의 정확도, 아래 숫자는 그때의 N입니다.</p>
+      <p class="hint">막대는 최근 블록의 정확도, 아래 숫자는 그때의 N입니다. 한 블록 점수는 들쭉날쭉하니 여러 블록의 흐름으로 보세요.</p>
       <ul id="historyList"></ul>
+      <div class="labbox" id="trendBox" hidden>
+        <p class="chtitle">최근 2주 변화</p>
+        <div id="trendText"></div>
+      </div>
+      <div class="labbox" id="ctxBox" hidden>
+        <p class="chtitle">시간대·컨디션별 내 기록</p>
+        <div id="ctxText"></div>
+        <p class="hint">같은 과제·같은 레벨의 내 평균과 비교한 차이입니다. 관찰 기록이라 원인이라고 볼 수 없고, 몇 %p 차이는 우연일 수 있습니다.</p>
+      </div>
       <div class="labbox" id="pzStatsBox" hidden>
         <p class="chtitle">퍼즐 규칙별 정답률</p>
         <div class="rulestats" id="pzStats"></div>
         <p class="hint">최근 결과에 더 무게를 둡니다. 틀린 비율이 높거나 며칠 안 나온 규칙일수록 다음 세트에 더 자주 나옵니다.</p>
       </div>
       <div class="labbox" id="metaBox" hidden>
-        <p class="chtitle">확신도</p>
-        <p id="metaSummary"></p>
+        <p class="chtitle">확신도별 정답률</p>
+        <div id="metaTable"></div>
+        <p class="hint" id="metaSummary"></p>
       </div>
       <div class="labbox" id="expBox" hidden>
         <p class="chtitle">자기 실험: 확신도 묻기</p>
@@ -450,75 +517,126 @@ button { font: inherit; color: inherit; }
     </div>
 
     <details class="research" id="research">
-      <summary>이 앱에 넣은 연구와 근거 수준</summary>
+      <summary>기능별 근거와 수준 · 16개 기능</summary>
+      <p class="hint">검토한 연구 가운데 기능에 반영한 것을 기능별로 묶었습니다. 각 연구의 내용과, 반영하지 않은 연구의 이유는 아래 연구 목록에 있습니다.</p>
       <ol>
         <li>
-          <h3>약점 규칙 우선 · 간격 두고 다시 풀기</h3>
-          <p>퍼즐에서 고른 보기가 정답과 어느 속성에서 달랐는지로 어떤 규칙을 잘못 적용했는지 기록합니다. 최근에 자주 틀렸거나 며칠 안 나온 규칙이 다음 세트에 더 자주 나오고, 한 세트 안에서는 여러 규칙이 섞여 나옵니다.</p>
-          <p>같은 내용을 시간 간격을 두고 다시 떠올리면 몰아서 할 때보다 오래 남습니다(메타분석 g = 0.74). 여러 종류를 섞어서 연습하는 효과는 g = 0.42였고, 서로 비슷해서 헷갈리는 범주일수록 컸습니다.</p>
-          <span class="lvl">근거: 원리는 강함 · 이 퍼즐에서 직접 검증되지는 않음</span>
-          <p class="src">Latimier, Peyre &amp; Ramus (2021) Educational Psychology Review · Brunmair &amp; Richter (2019) Psychological Bulletin</p>
+          <h3>약점 규칙 우선 · 섞어 풀기</h3>
+          <p>퍼즐에서 어긋난 규칙을 기록해, 최근에 자주 틀렸거나 며칠 안 나온 규칙을 다음 세트에 더 자주 냅니다. 한 세트 안에서는 여러 규칙이 섞여 나옵니다.</p>
+          <p>간격을 두고 다시 떠올리면 몰아서 할 때보다 오래 남고(메타분석 g = 0.74), 섞어서 연습하는 효과는 g = 0.42였습니다. 섞어 풀면 연습 중에는 정답률이 낮고 더 어렵게 느껴졌지만 나중 깜짝 시험 점수는 높았습니다(중간고사에서는 차이 없음). 다만 1년짜리 현장 실험에서는 학년 말 누적 평가에서 효과가 사라졌습니다.</p>
+          <span class="lvl">근거: 원리는 강함 · 장기 효과는 엇갈림 · 이 퍼즐에서 직접 검증되지는 않음</span>
+          <p class="src">Latimier 외 (2021) · Brunmair &amp; Richter (2019) · Eglington &amp; Pavlik (2020) · Samani &amp; Pan (2021) · Kremer 외 (2023)</p>
         </li>
         <li>
           <h3>새 규칙은 예제 → 연습 → 섞기</h3>
           <p>처음 나오는 규칙은 풀이가 다 보이는 예제를 먼저 보고, 그 규칙 하나만 쓰는 연습 문제를 푼 뒤 다른 규칙과 섞습니다. 아직 소개하지 않은 규칙은 그 세트에서 되도록 빼 둡니다.</p>
-          <p>처음 배우는 사람은 문제를 바로 푸는 것보다 풀이 예제를 먼저 보는 편이 낫고, 익숙해질수록 그 이점은 줄어듭니다. 사람은 규칙을 하나씩 몰아서 배웠을 때 규칙을 따로따로 표상해서, 나중에 규칙이 섞인 문제도 더 잘 풀었습니다.</p>
-          <span class="lvl">근거: 중간</span>
-          <p class="src">예제 효과(Sweller &amp; Cooper, 1985)와 전문성 역전 효과 · Flesch 외 (2018) PNAS · Dekker, Otto &amp; Summerfield (2022) PNAS</p>
+          <p>처음 배우는 사람은 문제를 바로 푸는 것보다 풀이 예제를 먼저 보는 편이 낫습니다(수학 메타분석 g ≈ 0.48). 예제마다 설명을 써 보게 하면 오히려 불리한 경향이 있어 그런 요구는 넣지 않았습니다. 규칙을 하나씩 몰아서 배운 사람이 나중에 규칙이 섞인 문제도 더 잘 풀었습니다.</p>
+          <span class="lvl">근거: 중간~강함</span>
+          <p class="src">Sweller &amp; Cooper (1985) · Barbieri 외 (2023) · Flesch 외 (2018) · Dekker, Otto &amp; Summerfield (2022)</p>
         </li>
         <li>
           <h3>구조 유추 퍼즐</h3>
-          <p>숫자로 된 예시와 같은 규칙 구조를 가진 보기를 화살표나 점으로 된 그림 중에서 고릅니다. 겉모양이 달라도 관계가 같으면 같은 문제라는 것을 연습합니다. 레벨 3부터 세트마다 1문제, 레벨 10부터 2문제가 나옵니다.</p>
-          <p>두 사례를 비교하게 하면 따로 공부할 때보다 공통 원리를 뽑아 새 상황에 옮기는 비율이 높았습니다. 사람은 자극이 바뀌어도 추상적인 구조 지식을 새 과제로 옮겼습니다. 요소를 조합해 답을 만드는 추론에서 해마와 전전두엽의 표상이 관계적·조합적이고, 뇌의 재생 활동이 가능한 조합을 가설처럼 차례로 시험한다는 연구가 이론적 배경입니다.</p>
+          <p>숫자로 된 예시와 같은 규칙 구조를 가진 보기를 화살표나 점으로 된 그림 중에서 고릅니다. 레벨 3부터 세트마다 1문제, 레벨 10부터 2문제가 나옵니다.</p>
+          <p>두 사례를 비교하게 하면 따로 공부할 때보다 공통 원리를 새 상황에 옮기는 비율이 높았습니다. 사람은 자극이 바뀌어도 추상적인 구조 지식을 새 과제로 옮겼습니다. 요소를 조합하는 추론에서 해마와 전전두엽의 표상이 관계적·조합적이라는 연구는 이론적 배경으로만 소개합니다.</p>
           <span class="lvl">근거: 비교 학습은 중간 · 이 형식 자체는 미검증</span>
-          <p class="src">Gentner, Loewenstein &amp; Thompson (2003) J. Educational Psychology · Mark 외 (2020) Nature Communications · Schwartenbeck 외 (2023) Cell</p>
+          <p class="src">Gentner, Loewenstein &amp; Thompson (2003) · Mark 외 (2020) · Schwartenbeck 외 (2023)</p>
+        </li>
+        <li>
+          <h3>반복 오답 보기와 오답 진단</h3>
+          <p>레벨 4부터 빈칸 왼쪽 칸과 위쪽 칸을 그대로 베낀 그림이 보기에 섞입니다. 그것을 고르면 규칙을 적용하지 않은 반복 오류라고 알려 주고, 다른 오답은 어느 속성의 어떤 규칙이 어긋났는지 한 줄로 알려 줍니다. 레벨이 오를수록 함께 따져야 하는 속성이 1개에서 5개까지 늘어납니다.</p>
+          <p>라벤형 행렬을 자동으로 만들면서 흔한 오류 유형에 맞춘 오답 보기도 함께 만드는 방법을 따랐습니다. 피드백은 정오만 알려 줄 때보다 과제와 풀이 과정을 알려 줄 때 효과가 훨씬 컸습니다. 동시에 묶어야 하는 관계의 수(관계 복잡도)는 단순한 노력 모델보다 뇌 활동을 더 잘 설명했습니다.</p>
+          <span class="lvl">근거: 피드백은 강함 · 오답 설계는 측정 연구</span>
+          <p class="src">Brancaccio 외 (2025) · Wisniewski 외 (2020) · Robinson 외 (2025)</p>
+        </li>
+        <li>
+          <h3>먼저 답 떠올리기 (옵션)</h3>
+          <p>켜면 퍼즐의 보기를 가린 채 빈칸을 먼저 추론하고, 버튼을 눌러 보기를 펼칩니다.</p>
+          <p>행렬 추론에서 문제와 보기 사이를 오간 패턴이 시선 추적처럼 풀이 전략과 점수를 예측했습니다. 보기를 가리는 연습이 점수를 올리는지는 검증되지 않아 기본으로는 꺼 두었습니다.</p>
+          <span class="lvl">근거: 전략과 점수의 관련은 중간 · 이 옵션의 효과는 미검증</span>
+          <p class="src">Rivollier 외 (2021) Behavior Research Methods</p>
         </li>
         <li>
           <h3>확신도 묻기와 확신 오류</h3>
-          <p>답을 고른 뒤 확신 정도를 고릅니다. 확신했는데 틀린 문제는 결과 맨 위에 모으고, 기록에는 확신도가 정답과 오답을 얼마나 잘 가려내는지 보여 줍니다.</p>
-          <p>높은 확신으로 틀린 답은 정답을 알려 주면 오히려 더 잘 고쳐집니다(과잉수정 효과). 예상 밖의 피드백에 주의를 더 기울이기 때문이라는 설명이 있고, 교실에서도 재현됐습니다. 다만 일주일 뒤에 같은 오류가 다시 나오기도 했습니다. 확신도 피드백으로 메타인지 자체를 기를 수 있다는 2019년 연구는, 2022년 사전등록 재현에서 효과가 없다는 쪽의 증거가 나왔습니다.</p>
+          <p>답을 고른 뒤 확신 정도를 고릅니다. 확신했는데 틀린 문제는 결과 맨 위에 모으고, 그 규칙은 오답 1.5개로 쳐서 다음 세트에 더 자주 냅니다. 기록에는 확신 단계별 정답률을 먼저 보여 주고, 판별력은 확신도를 매긴 문제가 60개를 넘으면 레벨별로 따로 계산해 보여 줍니다.</p>
+          <p>높은 확신으로 틀린 답은 정답을 알려 주면 더 잘 고쳐지지만(과잉수정 효과), 고치지 못한 확신 오류는 다시 나오기 쉽습니다. 답을 고르면서 동시에 확신도를 매기면 느려지고 정확도가 떨어져서, 고른 다음에 따로 묻습니다. 확신 편향은 40문제 안팎이면 안정적이지만 판별력 같은 지표는 수백 문제 전에는 흔들리고 난이도가 오르내리면 부풀려집니다. 피드백으로 확신 보정은 나아져도 메타인지 민감도는 7일 훈련 뒤에도 그대로였고, 메타인지 훈련 효과는 사전등록 재현에서 확인되지 않았습니다.</p>
           <span class="lvl">근거: 과잉수정은 강함 · 메타인지 훈련은 논쟁 중</span>
-          <p class="src">Butterfield &amp; Metcalfe (2001, 2006) · Butler, Fazio &amp; Marsh (2011) · Carpenter 외 (2019) J. Exp. Psych: General · Rouy 외 (2022) J. Exp. Psych: General</p>
+          <p class="src">Butterfield &amp; Metcalfe (2001) · Butler 외 (2011) · Double &amp; Birney (2024) · Fox 외 (2024) · Guggenmos (2021) · Rahnev &amp; Fleming (2019) · Haddara &amp; Rahnev (2022) · Rouy 외 (2022)</p>
         </li>
         <li>
           <h3>자기 실험</h3>
-          <p>켜 두면 퍼즐 세트마다 확신도를 묻는 조건과 묻지 않는 조건을 무작위로 정하고, 내 정답률 차이와 95% 구간을 보여 줍니다.</p>
-          <p>행렬 추론 문제에서 확신도를 묻는 것만으로 대학생 표본은 성적이 올랐고 관리자 표본은 떨어졌습니다. 방향은 평소 자신감에 따라 달랐습니다. 그래서 나에게는 어느 쪽인지 직접 재 보는 방식입니다.</p>
+          <p>켜 두면 퍼즐 세트마다 확신도를 묻는 조건과 묻지 않는 조건을 무작위로 정합니다. 조건마다 6세트가 모이면 정답률 차이와 95% 구간, 무작위 순열 검정, 세트 순서에 따른 추세를 뺀 차이를 보여 줍니다.</p>
+          <p>확신도를 묻기만 해도 행렬 추론 점수가 올랐지만 자신감이 낮은 사람은 오히려 나빠졌고, 초등학생 시험에서는 차이가 없었습니다. 그래서 나에게는 어느 쪽인지 직접 재 봅니다. 1인 실험 115편 중 증거 기준을 모두 갖춘 연구는 4편뿐이었고, 연속 측정의 자기상관과 추세는 단순 비교를 왜곡할 수 있어 보조 지표를 함께 둡니다.</p>
           <span class="lvl">근거: 개인 실험 · 조건마다 6세트 이상 모인 뒤에 읽으세요</span>
-          <p class="src">Double &amp; Birney (2017) Thinking &amp; Reasoning · Birney 외 (2017) Intelligence · Double &amp; Birney (2018)</p>
+          <p class="src">Double &amp; Birney (2017) · Zheng 외 (2024) · Batley 외 (2023) · De Carvalho 외 (2025) · Manolov &amp; Onghena (2023)</p>
         </li>
         <li>
           <h3>n-back 미끼 시행</h3>
           <p>N번 전이 아니라 N−1번 전이나 N+1번 전의 변화와 같은 시도를 섞고, 그런 미끼에 속아 누른 비율을 따로 보여 줍니다.</p>
-          <p>미끼는 익숙함만으로 누르려는 반응을 눌러야 해서 다른 비표적보다 거르기 어렵고, 주의 통제를 더 요구합니다. 미끼 시행에서의 간섭 통제가 작업기억과 유동지능의 관계를 일부 설명한다는 fMRI 연구도 있습니다.</p>
+          <p>미끼는 익숙함만으로 누르려는 반응을 눌러야 해서 거르기 어렵고 주의 통제를 더 요구합니다. 다만 미끼에 누르는 반응에는 익숙함에 기댄 반응이 섞여 있고, 두 점수의 차이로 만든 지표는 재검사 신뢰도가 특히 낮아서 미끼 비율 하나로 능력을 판단하지 않습니다.</p>
           <span class="lvl">근거: 측정으로는 중간 · 미끼 훈련이 다른 능력을 높인다는 근거는 없음</span>
-          <p class="src">Kane 외 (2007) J. Exp. Psych: LMC · Burgess, Gray, Conway &amp; Braver (2011) J. Exp. Psych: General</p>
+          <p class="src">Kane 외 (2007) · Burgess 외 (2011) · Weigard 외 (2024) · Hedge, Powell &amp; Sumner (2018)</p>
         </li>
         <li>
-          <h3>준비 호흡: 주기적 한숨</h3>
-          <p>코로 깊게 들이쉬고 한 번 더 짧게 채운 뒤, 입으로 길게 내쉽니다. 30초부터 연구와 같은 5분까지 고를 수 있습니다.</p>
-          <p>하루 5분씩 한 달 동안 한 무작위 대조 연구에서, 주기적 한숨은 마음챙김 명상보다 기분 개선과 호흡수 감소가 컸습니다. 인지 성적을 측정한 연구는 아닙니다.</p>
-          <span class="lvl">근거: 기분·각성은 중간 · 작업기억은 근거 없음</span>
-          <p class="src">Balban 외 (2023) Cell Reports Medicine</p>
+          <h3>모드별 요령</h3>
+          <p>블록 화면 아래에 모드마다 변화량을 짧게 되뇌는 요령을 보여 줍니다.</p>
+          <p>공간 n-back의 향상은 기억 용량이 늘어서라기보다 효율적인 전략을 찾은 덕이 컸고, 전략을 알려 준 사람은 몇 번 만에 오래 훈련한 사람과 비슷한 수준에 이르렀습니다. 28명 규모의 연구입니다.</p>
+          <span class="lvl">근거: 약함 · 요령은 이 과제의 점수를 올릴 뿐 다른 능력과는 무관할 수 있음</span>
+          <p class="src">Malinovitch 외 (2021) Psychonomic Bulletin &amp; Review</p>
+        </li>
+        <li>
+          <h3>전이 점검</h3>
+          <p>2주에 한 번쯤 이 앱에서 연습하지 않는 거꾸로 숫자 폭을 잽니다. 시작 전에 예상을 먼저 고르고, 결과는 지난 기록의 평균과 비교합니다.</p>
+          <p>작업기억 훈련의 향상은 훈련과 비슷한 과제에서만 컸고 유동지능은 그대로였습니다. 훈련하지 않은 과제로 따로 재는 것이 정직한 확인 방법입니다. 기대가 사후 점수를 바꾸므로 예상을 함께 기록합니다. 반복 측정에서는 두 번째 이후에도 연습 효과가 이어지고, 한 번의 변화는 우연인 경우가 흔하며, 스마트폰 폭 과제의 개인 내 변화는 신뢰도가 낮아 여러 번의 흐름으로 봅니다.</p>
+          <span class="lvl">근거: 측정 설계는 중간 · 숫자 폭이 오른다고 지능이 오른 것은 아님</span>
+          <p class="src">Rodas 외 (2024) · Pahor, Seitz &amp; Jaeggi (2022) · Parong 외 (2022) · Basner 외 (2020) · Karr 외 (2024) · Hakun 외 (2023)</p>
+        </li>
+        <li>
+          <h3>컨디션 체크와 내 평소 비교</h3>
+          <p>세션 전에 지난밤 잠, 지금 피로, 최근 1시간 안 운동을 고르면 기록에 함께 저장합니다. 기록에는 시간대와 컨디션별로 같은 과제·같은 레벨의 내 평균과 비교한 차이가 나옵니다. 밤 11시 이후에 시작하면 늦은 화면 사용에 대한 짧은 안내가 나옵니다.</p>
+          <p>자기 평소보다 짧게 자거나 잠의 질이 나쁜 다음 날 처리 속도가 떨어졌지만, 사람끼리 비교한 수면 차이는 상관이 없었습니다. 그래서 남이 아니라 내 평소와 비교합니다. 하룻밤 수면 제한은 졸림과 주의는 나쁘게 했지만 작업기억에는 뚜렷한 영향이 없었습니다. 자기에게 맞는 시간대에 더 잘하는 효과는 성인 연구의 절반쯤에서만 나타났습니다. 한 번의 운동은 인지에 작은 효과(g ≈ 0.13, 작업기억은 0.22)가 있었고 운동 직후에 잴 때 컸습니다. 잠들기 전 매일 화면을 쓰면 평일 수면이 약 8분 짧았습니다.</p>
+          <span class="lvl">근거: 관찰 기록 · 차이가 보여도 원인이라고 볼 수 없음</span>
+          <p class="src">Schwarz 외 (2025) · Wüst 외 (2024) · Chauhan 외 (2025) · Garrett 외 (2024) · Chang 외 (2025) · Zhong 외 (2025)</p>
+        </li>
+        <li>
+          <h3>최근 2주 변화와 꾸준함</h3>
+          <p>기록에 과제별로 2주 전과 지금의 레벨을 보여 주고, 연속일과 함께 최근 7일 중 며칠 했는지 보여 줍니다. 같은 레벨에 10번 넘게 머물면 정체는 흔하다고 알리고 모드 바꾸기나 휴식을 권합니다. 시작 카드에는 언제 어디서 할지 한 줄 계획을 적을 수 있습니다.</p>
+          <p>사람들은 현재 수준보다 최근에 얼마나 나아졌는지를 보고 활동을 고르고, 향상에 민감한 사람이 더 잘 배웠습니다. 연속 기록이 끊기면 활동 자체를 그만두는 경향이 있어 누적 지표를 함께 둡니다. n-back 훈련 곡선은 사람마다 크게 갈렸습니다. 습관이 자리 잡는 데는 평균 두 달 안팎이 걸렸고 개인차는 4일에서 335일까지였으며, 언제·어디서 할지 정하는 계획은 목표 달성을 조금 늘렸습니다(출판 편향을 보정하면 더 작음).</p>
+          <span class="lvl">근거: 중간 · 꾸준함을 돕는 장치이며 효과를 보장하지 않음</span>
+          <p class="src">Ten 외 (2021) · Barasch &amp; Silverman (2023) · Feng 외 (2023) · Ørskov 외 (2021) · Singh 외 (2024) · Wang 외 (2021)</p>
+        </li>
+        <li>
+          <h3>난이도 자동 조절과 N 유지</h3>
+          <p>n-back은 정확도 85% 이상이면 N을 올리고 60% 미만이면 내립니다. N이 오를 때 「이 모드는 다음에도 N=x로 하기」를 누르면 그대로 둡니다. 세션 중 정확도가 첫 블록보다 15%p 넘게 떨어지면 쉬었다 하라고 알립니다. 퍼즐은 6문제 중 5문제 이상이면 올리고 3문제 이하면 내립니다.</p>
+          <p>학습이 가장 빠른 오답률이 약 15%라는 이론 결과가 있지만 학습 모델에서 유도한 값입니다. 어려운 과제로 피로해진 뒤에는 보상이 커도 더 어려운 선택을 덜 받아들였고(심사 전 논문), 쉬운 선택지가 있으면 어려운 쪽을 피했습니다. 그래서 N을 올릴지는 내가 정할 수 있게 했습니다. 과제를 하는 동안 딴생각은 시간이 갈수록 늘었고, 하루 종일 어려운 인지 작업을 하면 전전두엽에 글루타메이트가 쌓였습니다.</p>
+          <span class="lvl">근거: 이론과 중간 근거</span>
+          <p class="src">Wilson 외 (2019) · Steward &amp; Chib (2024, 심사 전) · Embrey 외 (2024) · Zanesco 외 (2024) · Wiehler 외 (2022)</p>
+        </li>
+        <li>
+          <h3>준비 호흡</h3>
+          <p>느린 호흡과 주기적 한숨(코로 깊게 들이쉬고 한 번 더 짧게 채운 뒤 입으로 길게 내쉬기) 중에서 고르고, 30초에서 5분까지 정합니다.</p>
+          <p>하루 5분씩 한 달 동안 한 무작위 대조 연구에서 주기적 한숨은 마음챙김 명상보다 기분 개선과 호흡수 감소가 컸습니다. 호흡 훈련은 스트레스를 조금 줄였지만(g ≈ −0.35) 작업기억을 높인다는 근거는 없습니다. 호흡 바이오피드백 뒤 기억이 나아졌다는 연구는 22명 규모였습니다.</p>
+          <span class="lvl">근거: 기분·스트레스는 중간 · 작업기억은 근거 없음</span>
+          <p class="src">Balban 외 (2023) · Fincham 외 (2023) · Bögge 외 (2022)</p>
         </li>
         <li>
           <h3>세션 후 조용한 휴식</h3>
           <p>세션이 끝나면 1분, 5분 또는 10분 동안 눈을 감고 아무것도 하지 않습니다.</p>
-          <p>배운 직후 조용히 쉬면 다른 과제를 할 때보다 기억이 더 남는다는 메타분석이 여럿 있습니다(d = 0.38, g = 0.45). 하지만 2026년 메타분석에서 건강한 젊은 성인의 효과는 작았고, 실제 수업 환경 연구에서는 다른 활동보다 낫지 않았습니다. 연구에서 쉰 시간은 대개 10분 안팎이라 1분은 그보다 훨씬 짧습니다.</p>
+          <p>배운 직후 조용히 쉬면 다른 과제를 할 때보다 기억이 더 남는다는 메타분석이 있지만(d = 0.38, g = 0.45), 건강한 젊은 성인에서는 효과가 작았습니다. 쉬는 동안 뇌가 연습한 순서를 빠르게 재생한다는 연구도 있지만 인과는 불분명합니다. 짧은 휴식 뒤 바로 좋아진 속도는 금방 사라지는 수행 효과일 뿐 학습은 아니었다는 2025년 연구가 있어, 이 앱은 휴식이 실력을 높인다고 말하지 않습니다.</p>
           <span class="lvl">근거: 약함~중간</span>
-          <p class="src">Humiston 외 (2019) Scientific Reports · Psychonomic Bulletin &amp; Review 메타분석 (2025) · Parra, Zhang &amp; Radvansky (2026) Psychonomic Bulletin &amp; Review</p>
+          <p class="src">Humiston 외 (2019) · Weng 외 (2025) · Parra 외 (2026) · Buch 외 (2021) · Das 외 (2025)</p>
         </li>
         <li>
-          <h3>난이도 자동 조절</h3>
-          <p>n-back은 정확도 85% 이상이면 N을 올리고 60% 미만이면 내립니다. 퍼즐은 6문제 중 5문제 이상 맞히면 올리고 3문제 이하면 내려서, 대략 열에 두셋은 틀리는 난이도를 유지합니다.</p>
-          <p>학습이 가장 빠른 오답률이 약 15%라는 이론 결과가 있습니다. 이진 분류를 배우는 학습 모델에서 유도한 값이라, 사람에게 꼭 맞는 수치는 아닙니다.</p>
-          <span class="lvl">근거: 이론</span>
-          <p class="src">Wilson, Shenhav, Straccia &amp; Cohen (2019) Nature Communications</p>
+          <h3>시작 전 안내: 알림과 음악</h3>
+          <p>세션 시작 카드에서 휴대폰 알림과 가사 있는 음악을 끄라고 권합니다. 효과음은 기본으로 꺼져 있습니다.</p>
+          <p>하루 동안 알림을 끈 현장 실험에서 수행이 좋아지고 긴장이 줄었지만, 놓칠까 불안한 사람은 이득이 적었습니다. 가사 있는 음악은 언어·시각 기억과 독해를 조금 떨어뜨렸고 가사 없는 음악은 뚜렷한 영향이 없었습니다. 휴대폰이 곁에 있기만 해도 수행이 떨어진다는 주장은 근거가 엇갈립니다.</p>
+          <span class="lvl">근거: 중간</span>
+          <p class="src">Ohly &amp; Bastin (2023) · Souza &amp; Barbosa (2023) · Böttger 외 (2023)</p>
         </li>
       </ol>
     </details>
+    <button type="button" class="btn" id="btnLib">검토한 연구 목록 전체 보기</button>
 
-    <p class="note">작업기억 훈련의 2024년 메타분석(Rodas 외)에서 향상은 작았고(SMD 0.18), 훈련과 비슷한 과제로 잴 때만 컸으며(1.15), 유동지능은 나아지지 않았습니다. 훈련하지 않은 다른 n-back에서 나아진 사람일수록 행렬 추론도 나아졌다는 연구도 있습니다(Pahor, Seitz &amp; Jaeggi, 2022). 이 앱의 기능들은 연습을 더 잘 설계하려는 시도이고, 지능이나 문제 해결력 향상을 보장하지 않습니다.</p>
+    <p class="note">작업기억 훈련의 2024년 메타분석에서 향상은 작았고(SMD 0.18), 훈련과 비슷한 과제로 잴 때만 컸으며(1.15), 유동지능은 나아지지 않았습니다(Rodas 외). 2년 동안 훈련해도 유동지능과 결정지능은 그대로였고(Watrin 외, 2022), 적응형 n-back은 훈련 과제만 좋아졌으며 뇌 영상 변화도 대조군과 다르지 않았습니다(Ripp 외, 2022). 훈련하지 않은 n-back에서 나아진 사람일수록 행렬 추론도 나아졌다는 연구는 있습니다(Pahor, Seitz &amp; Jaeggi, 2022). 이 앱의 기능들은 연습을 더 잘 설계하려는 시도이고, 지능이나 문제 해결력 향상을 보장하지 않습니다.</p>
   </section>
 
   <section id="screenPlay" hidden>
@@ -550,10 +668,11 @@ button { font: inherit; color: inherit; }
 
     <div class="matchrow" id="matchRow"></div>
     <p class="keys" id="keysHint"></p>
+    <p class="hint" id="playTip"></p>
   </section>
 
   <section id="screenResult" hidden>
-    <p class="eyebrow">블록 결과</p>
+    <p class="eyebrow" id="resKind">블록 결과</p>
     <div>
       <p class="big" id="resAcc">0%</p>
       <p class="lede" id="resSub"></p>
@@ -566,6 +685,7 @@ button { font: inherit; color: inherit; }
       <button type="button" class="btn primary" id="btnNext">다음 블록</button>
       <button type="button" class="btn" id="btnHome">설정으로</button>
     </div>
+    <button type="button" class="link" id="btnHold" hidden></button>
   </section>
 
   <section id="screenBreath" hidden>
@@ -584,9 +704,89 @@ button { font: inherit; color: inherit; }
       <p class="eyebrow">조용한 휴식</p>
       <p class="big" id="restCount">60</p>
       <p class="lede">눈을 감고 편하게 앉아 있으세요. 무언가를 떠올리려고 애쓰지 않아도 됩니다.</p>
-      <p class="hint">끝나면 진동으로, 효과음을 켰다면 소리로도 알려 드립니다.</p>
+      <p class="hint">짧게 쉬면 활력이 조금 돌아오고 피로가 덜어집니다. 끝나면 진동으로, 효과음을 켰다면 소리로도 알려 드립니다.</p>
     </div>
     <button type="button" class="btn" id="btnRestSkip">건너뛰고 마치기</button>
+  </section>
+
+  <section id="screenCheck" hidden>
+    <p class="eyebrow">오늘 컨디션</p>
+    <p class="lede">세 가지를 고르면 기록과 함께 저장합니다. 나중에 컨디션에 따라 내 점수가 어떻게 달랐는지 보여 줍니다.</p>
+    <fieldset>
+      <legend>지난밤 잠</legend>
+      <div class="seg">
+        <label><input type="radio" name="cSleep" id="cSleep-0" value="0"><span>평소보다 적게</span></label>
+        <label><input type="radio" name="cSleep" id="cSleep-1" value="1" checked><span>평소만큼</span></label>
+        <label><input type="radio" name="cSleep" id="cSleep-2" value="2"><span>평소보다 많이</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>지금 피로</legend>
+      <div class="seg">
+        <label><input type="radio" name="cTired" id="cTired-0" value="0"><span>낮음</span></label>
+        <label><input type="radio" name="cTired" id="cTired-1" value="1" checked><span>보통</span></label>
+        <label><input type="radio" name="cTired" id="cTired-2" value="2"><span>높음</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>최근 1시간 안에 운동</legend>
+      <div class="seg">
+        <label><input type="radio" name="cEx" id="cEx-0" value="0" checked><span>안 함</span></label>
+        <label><input type="radio" name="cEx" id="cEx-1" value="1"><span>함</span></label>
+      </div>
+    </fieldset>
+    <p class="hint" id="lateNote" hidden>늦은 밤 화면 사용은 수면 시간이 조금 줄어드는 것과 관련이 있었습니다(관찰 연구). 하던 대로 하셔도 됩니다.</p>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnCheckGo">기록하고 시작</button>
+      <button type="button" class="btn" id="btnCheckSkip">건너뛰고 시작</button>
+    </div>
+  </section>
+
+  <section id="screenSpan" hidden>
+    <div class="status">
+      <span id="spanProg">전이 점검</span>
+      <button type="button" class="link" id="btnSpanQuit">중단</button>
+    </div>
+    <div class="spanintro" id="spanIntro">
+      <p class="lede">숫자가 하나씩 나오면 외웠다가, 끝나면 마지막 숫자부터 거꾸로 누릅니다. 이 앱에서 연습하지 않는 과제라, 연습한 실력이 다른 과제로 옮겨 가는지 가늠하는 데 씁니다.</p>
+      <fieldset id="spanExpBox">
+        <legend>지난번보다 어떨 것 같나요?</legend>
+        <div class="seg">
+          <label><input type="radio" name="spanExp" id="spanExp-0" value="0"><span>낮음</span></label>
+          <label><input type="radio" name="spanExp" id="spanExp-1" value="1" checked><span>비슷</span></label>
+          <label><input type="radio" name="spanExp" id="spanExp-2" value="2"><span>조금 나음</span></label>
+          <label><input type="radio" name="spanExp" id="spanExp-3" value="3"><span>많이 나음</span></label>
+        </div>
+      </fieldset>
+      <p class="hint" id="spanNote"></p>
+      <button type="button" class="btn primary" id="btnSpanStart">시작</button>
+    </div>
+    <div class="spanstage" id="spanStage" hidden>
+      <div class="spanshow" id="spanShow" aria-hidden="true"></div>
+      <p class="hint" id="spanMsg" aria-live="polite"></p>
+      <p class="spanentry" id="spanEntry" aria-live="polite"></p>
+      <div class="keypad" id="spanPad" role="group" aria-label="숫자 입력">
+        <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button>
+        <button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button>
+        <button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button>
+        <button type="button" data-d="del">지우기</button><button type="button" data-d="ok" id="spanOk" class="ok">확인</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenLib" hidden>
+    <div class="status">
+      <span id="libCount">연구 목록</span>
+      <button type="button" class="link" id="btnLibBack">돌아가기</button>
+    </div>
+    <p class="lede">이 앱을 설계하며 검토한 연구입니다. 연구마다 앱에 어떻게 반영했는지, 반영하지 않았다면 왜인지 적었습니다.</p>
+    <p class="hint">「기능에 반영」은 기능이나 동작을 그 연구에 맞춰 만든 경우, 「설명에 반영」은 안내 문구나 결과를 읽는 방식에 쓴 경우입니다. 저자·연도·학술지·핵심 결과는 2026년 12월에 논문 페이지와 하나씩 대조했습니다. 근거 수준은 연구 설계와 규모를 보고 매긴 대략적인 판단입니다.</p>
+    <p class="hint" id="libSummary"></p>
+    <div class="libfilters">
+      <div class="chips" id="libDomains" role="group" aria-label="분야"></div>
+      <div class="chips" id="libApply" role="group" aria-label="반영 여부"></div>
+    </div>
+    <ol class="liblist" id="libList"></ol>
   </section>
 
   <section id="screenPuzzle" hidden>
@@ -598,6 +798,7 @@ button { font: inherit; color: inherit; }
     <div class="pzgrid" id="pzGrid" role="group" aria-label="3×3 규칙 퍼즐"></div>
     <ol class="pzwork" id="pzWork" hidden></ol>
     <div class="pzopts" id="pzOpts" role="group" aria-label="보기"></div>
+    <button type="button" class="btn" id="btnReveal" hidden>답을 떠올렸으면 보기 펼치기</button>
     <div class="pzconf" id="pzConf" hidden>
       <p class="hint">고른 답을 얼마나 확신하나요? 다른 보기를 누르면 답을 바꿀 수 있습니다.</p>
       <div class="row" role="group" aria-label="확신도">
@@ -1257,7 +1458,14 @@ function pzBuild(level, names, attrs, rng) {
       }
     }
   }
+  // From level 4 the cell to the left and the cell above are offered as whole-cell copies. Choosing one means the
+  // rule was not applied at all (a classic matrix distractor), and the app can say so.
   const opts = [];
+  if (level >= 4) {
+    [cells[2][1], cells[1][2]].forEach(function (t) {
+      if (!seen[key(t)]) { seen[key(t)] = true; opts.push(Object.assign({}, t)); }
+    });
+  }
   const take = function (list) {
     shuffled(rng, list).forEach(function (t) {
       if (opts.length < 5 && !seen[key(t)]) { seen[key(t)] = true; opts.push(t); }
@@ -1563,6 +1771,15 @@ function pzPlanSet(level, rng, opts) {
   });
   return items;
 }
+// 'left' or 'above' when the chosen wrong option is an exact copy of that neighbouring cell.
+function pzCopyOf(p, k) {
+  if (p.type !== 'matrix' || k === p.correct) return null;
+  const o = p.options[k];
+  const same = function (t) { return p.names.every(function (n) { return o[n] === t[n]; }); };
+  if (same(p.cells[2][1])) return 'left';
+  if (same(p.cells[1][2])) return 'above';
+  return null;
+}
 // Attributes of a matrix puzzle where the chosen option differs from the answer: the rules that were misapplied.
 function pzDiagnose(p, k) {
   if (p.type !== 'matrix' || k === p.correct) return [];
@@ -1623,6 +1840,147 @@ function planSession(history, levels, pzLevel) {
   items.push({ type: 'puzzle', level: Math.max(1, Math.min(PZ_MAX, Math.round(pzLevel) || 1)) });
   return items;
 }
+
+// ---------- confidence discrimination per level ----------
+// Pairs: [confidence 0-2, correct 0/1, level]. A changing difficulty level inflates the pooled value, so it is
+// computed within each level and averaged by count.
+function auroc2Strat(pairs) {
+  const by = {};
+  pairs.forEach(function (p) { if (p.length > 2 && p[2] !== undefined && p[2] !== null) (by[p[2]] = by[p[2]] || []).push(p); });
+  let s = 0, w = 0;
+  Object.keys(by).forEach(function (lv) {
+    const a = auroc2(by[lv]);
+    if (a === null) return;
+    s += a * by[lv].length;
+    w += by[lv].length;
+  });
+  return w ? { value: s / w, n: w } : null;
+}
+
+// ---------- self-experiment: randomization test and trend-adjusted difference ----------
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function expRows(log) { return (log || []).filter(function (r) { return r.arm === 'cr' || r.arm === 'no'; }); }
+// How often shuffled condition labels give a difference at least as large as the real one.
+function expPermP(log, iters, seed) {
+  const xs = expRows(log);
+  const acc = xs.map(function (r) { return Number(r.acc) || 0; });
+  const lab = xs.map(function (r) { return r.arm === 'cr'; });
+  const diff = function (L) {
+    let a = 0, na = 0, b = 0, nb = 0;
+    for (let i = 0; i < L.length; i++) { if (L[i]) { a += acc[i]; na++; } else { b += acc[i]; nb++; } }
+    return na && nb ? a / na - b / nb : 0;
+  };
+  const obs = Math.abs(diff(lab));
+  const rng = mulberry32(seed || 1);
+  const L = lab.slice();
+  let hit = 0;
+  for (let k = 0; k < iters; k++) {
+    for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = L[i]; L[i] = L[j]; L[j] = t; }
+    if (Math.abs(diff(L)) >= obs - 1e-12) hit++;
+  }
+  return (hit + 1) / (iters + 1);
+}
+// Least squares fit acc = b0 + b1·asked + b2·order; b1 is the difference with a straight-line trend over sets removed.
+function expTrendDiff(log) {
+  const xs = expRows(log);
+  const n = xs.length;
+  if (n < 6) return null;
+  const X = xs.map(function (r, i) { return [1, r.arm === 'cr' ? 1 : 0, i]; });
+  const y = xs.map(function (r) { return Number(r.acc) || 0; });
+  const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
+  for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { v[a] += X[i][a] * y[i]; for (let b = 0; b < 3; b++) A[a][b] += X[i][a] * X[i][b]; }
+  const det = A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+  if (Math.abs(det) < 1e-9) return null;
+  const inv = [
+    [(A[1][1] * A[2][2] - A[1][2] * A[2][1]) / det, (A[0][2] * A[2][1] - A[0][1] * A[2][2]) / det, (A[0][1] * A[1][2] - A[0][2] * A[1][1]) / det],
+    [(A[1][2] * A[2][0] - A[1][0] * A[2][2]) / det, (A[0][0] * A[2][2] - A[0][2] * A[2][0]) / det, (A[0][2] * A[1][0] - A[0][0] * A[1][2]) / det],
+    [(A[1][0] * A[2][1] - A[1][1] * A[2][0]) / det, (A[0][1] * A[2][0] - A[0][0] * A[2][1]) / det, (A[0][0] * A[1][1] - A[0][1] * A[1][0]) / det]
+  ];
+  const beta = [0, 1, 2].map(function (a) { return inv[a][0] * v[0] + inv[a][1] * v[1] + inv[a][2] * v[2]; });
+  let rss = 0;
+  for (let i = 0; i < n; i++) { const e = y[i] - (beta[0] + beta[1] * X[i][1] + beta[2] * X[i][2]); rss += e * e; }
+  const s2 = Math.max(rss / (n - 3), 0.01);
+  const se = Math.sqrt(s2 * inv[1][1]);
+  return { diff: beta[1], lo: beta[1] - 1.96 * se, hi: beta[1] + 1.96 * se };
+}
+
+// ---------- transfer check: backward digit span ----------
+const SPAN_START = 3, SPAN_MAX = 9;
+function spanSeq(len, rng) {
+  const out = [];
+  while (out.length < len) {
+    const d = 1 + Math.floor(rng() * 9);
+    if (out.length && d === out[out.length - 1]) continue;
+    out.push(d);
+  }
+  return out;
+}
+// Two tries per length, starting at 3 digits. A length with at least one right answer opens the next one;
+// two misses at a length, or passing 9 digits, ends the check. The span is the longest length answered right.
+function spanNext(st, ok) {
+  const s = { len: st.len, trial: st.trial + 1, anyOk: st.anyOk || ok, best: ok ? Math.max(st.best, st.len) : st.best };
+  if (s.trial < 2) return s;
+  if (!s.anyOk || s.len >= SPAN_MAX) return { done: true, span: Math.max(s.best, SPAN_START - 1) };
+  return { len: s.len + 1, trial: 0, anyOk: false, best: s.best };
+}
+
+// ---------- trends in the person's own log (entries: ts, k = task key, n = level, acc, cd = condition) ----------
+function timeBand(ts) {
+  const h = new Date(ts).getHours();
+  return h >= 5 && h < 11 ? 'morning' : (h >= 11 && h < 17 ? 'day' : (h >= 17 && h < 22 ? 'evening' : 'night'));
+}
+// Each entry minus the person's own mean for the same task and level (only levels with 3+ entries), averaged per
+// group. It is observational: a difference between groups does not show what caused it.
+function residualGroups(log, groupOf, minN) {
+  minN = minN || 3;
+  const base = {};
+  log.forEach(function (e) { const k = e.k + '@' + e.n; (base[k] = base[k] || []).push(e.acc); });
+  const groups = {};
+  log.forEach(function (e) {
+    const b = base[e.k + '@' + e.n];
+    if (!b || b.length < 3) return;
+    const g = groupOf(e);
+    if (g === null || g === undefined) return;
+    const mean = b.reduce(function (a, x) { return a + x; }, 0) / b.length;
+    (groups[g] = groups[g] || []).push(e.acc - mean);
+  });
+  return Object.keys(groups).filter(function (g) { return groups[g].length >= minN; }).map(function (g) {
+    const xs = groups[g];
+    return { group: g, n: xs.length, mean: xs.reduce(function (a, x) { return a + x; }, 0) / xs.length };
+  });
+}
+// Distinct practice days among the last `span` days ending today.
+function daysActive(tsList, today, span) {
+  const set = {};
+  tsList.forEach(function (t) { const d = dayNum(t); if (today - d >= 0 && today - d < span) set[d] = true; });
+  return Object.keys(set).length;
+}
+// Level now and the level `days` days ago for one task key: the last entry at least that old, or the first entry
+// when the key is younger than that (full = false). Null when the key has no entry inside the window.
+function levelChange(log, key, now, days) {
+  const cut = now - days * 86400000;
+  const es = log.filter(function (e) { return e.k === key; });
+  if (!es.length || es[es.length - 1].ts <= cut) return null;
+  const before = es.filter(function (e) { return e.ts <= cut; });
+  const base = before.length ? before[before.length - 1] : es[0];
+  return { from: base.n, to: es[es.length - 1].n, full: before.length > 0 };
+}
+// How many of the most recent entries for one key sit at the latest level.
+function plateauRun(log, key) {
+  const es = log.filter(function (e) { return e.k === key; });
+  if (!es.length) return 0;
+  const n = es[es.length - 1].n;
+  let c = 0;
+  for (let i = es.length - 1; i >= 0 && es[i].n === n; i--) c++;
+  return c;
+}
 /*LOGIC_END*/
 
 (function () {
@@ -1642,6 +2000,13 @@ function planSession(history, levels, pzLevel) {
     rot: '화살표가 돌아간 각도를 기억합니다. +는 시계 방향이고 45° 단위로 돌아갑니다.',
     dual: '숫자 변화와 위치 이동을 동시에 추적하고, 버튼 두 개로 각각 판단합니다.',
     triple: '숫자, 위치, 회전 세 가지를 동시에 추적합니다. 버튼 세 개로 각각 판단하는 가장 어려운 모드입니다.'
+  };
+  const TIPS = {
+    num: '요령: 변화량만 짧게 되뇌세요(예: +2, −1, +3). 새 변화가 나오면 맨 앞 것을 버리고 뒤에 붙입니다.',
+    sp: '요령: 위치는 잊고 이동만 방향과 칸 수로 줄여 되뇌세요(예: 오른쪽 1, 위 2).',
+    rot: '요령: 회전을 숫자로 바꿔 되뇌세요(예: 시계 +2, 반시계 −1).',
+    dual: '요령: 두 변화를 한 단어처럼 묶어 되뇌세요(예: +2 오른쪽).',
+    triple: '요령: 세 변화를 한 묶음으로 되뇌세요(예: +2 오른쪽 시계1).'
   };
   const RULE_DESC = {
     same: '변화가 N번 전의 변화와 같으면 「같음」을 누릅니다.',
@@ -1666,12 +2031,26 @@ function planSession(history, levels, pzLevel) {
   store.exp = (store.exp && typeof store.exp === 'object') ? store.exp : {};
   store.exp.queue = Array.isArray(store.exp.queue) ? store.exp.queue : [];
   store.exp.log = Array.isArray(store.exp.log) ? store.exp.log : [];
+  // A long, compact log of blocks and puzzle sets for trends; the visible history keeps only 60 entries.
+  store.log = Array.isArray(store.log) ? store.log : store.history.slice().reverse().map(function (r) {
+    return { ts: r.ts, k: r.mode === 'pz' ? 'pz' : r.mode + '/' + (r.rule || 'same'), n: r.n, acc: r.acc };
+  });
+  store.transfer = Array.isArray(store.transfer) ? store.transfer : [];
+  store.plan = typeof store.plan === 'string' ? store.plan : '';
+  store.pz.copy = Number(store.pz.copy) || 0;
 
   const state = {
     cfg: null, channels: [], btns: [], total: 0, t: 0, fbMs: 0, trialStart: 0,
     locked: false, evaluated: false, running: false, paused: false, timer: null, nextN: 1,
-    session: null, onNext: null, breathLeft: 0, breathTimer: null, breath: null, pz: null, restLeft: 0, restTimer: null
+    session: null, onNext: null, breathLeft: 0, breathTimer: null, breath: null, pz: null, restLeft: 0, restTimer: null,
+    cond: null, span: null, spanTimer: null
   };
+  function logEntry(k, n, acc) {
+    const e = { ts: Date.now(), k: k, n: n, acc: Math.round(acc * 1000) / 1000 };
+    if (state.cond) e.cd = state.cond.slice();
+    store.log.push(e);
+    if (store.log.length > 1500) store.log = store.log.slice(-1500);
+  }
 
   /* ---------- settings ---------- */
   function getVal(name) {
@@ -1700,7 +2079,9 @@ function planSession(history, levels, pzLevel) {
       exp: $('optExp').checked,
       breathPat: getVal('bpat') === 'sigh' ? 'sigh' : 'slow',
       breathLen: Number(getVal('blen')) || 30,
-      restLen: Number(getVal('rlen')) || 60
+      restLen: Number(getVal('rlen')) || 60,
+      cond: $('optCond').checked,
+      think: $('optThink').checked
     };
     state.cfg = cfg;
     if (!noSave) {
@@ -1728,9 +2109,11 @@ function planSession(history, levels, pzLevel) {
     if (s.breathPat) setRadio('bpat', s.breathPat);
     if (s.breathLen) setRadio('blen', s.breathLen);
     if (s.restLen) setRadio('rlen', s.restLen);
+    if (typeof s.cond === 'boolean') $('optCond').checked = s.cond;
+    if (typeof s.think === 'boolean') $('optThink').checked = s.think;
   }
   function showScreen(name) {
-    ['Start', 'Play', 'Result', 'Breath', 'Puzzle', 'Rest'].forEach(function (s) { $('screen' + s).hidden = (s !== name); });
+    ['Start', 'Play', 'Result', 'Breath', 'Puzzle', 'Rest', 'Lib', 'Check', 'Span'].forEach(function (s) { $('screen' + s).hidden = (s !== name); });
     window.scrollTo(0, 0);
   }
   function ruleName(r) { return r === 'opp' ? '반대 변화' : '같은 변화'; }
@@ -1789,7 +2172,8 @@ function planSession(history, levels, pzLevel) {
     const rule = getVal('rule') || 'same';
     const streak = streakFromDays(h.map(function (r) { return dayNum(r.ts); }), dayNum(Date.now()));
     const best = bestN(h, mode, rule);
-    $('recSummary').textContent = '연속 ' + streak + '일 · 누적 ' + h.length + '블록 · 이 모드·규칙의 최고 레벨 ' + (best ? 'N=' + best : '아직 없음');
+    const week = daysActive(store.log.map(function (e) { return e.ts; }), dayNum(Date.now()), 7);
+    $('recSummary').textContent = '최근 7일 중 ' + week + '일 · 연속 ' + streak + '일 · 누적 ' + store.log.length + '회 · 이 모드·규칙의 최고 레벨 ' + (best ? 'N=' + best : '아직 없음');
 
     const chart = $('recChart');
     chart.innerHTML = '';
@@ -1824,10 +2208,82 @@ function planSession(history, levels, pzLevel) {
       li.appendChild(left); li.appendChild(right);
       list.appendChild(li);
     });
+    renderTrends();
     renderLab();
   }
 
   function pct(x) { return Math.round(x * 100) + '%'; }
+  function pp(x) { const v = Math.round(x * 100); return (v > 0 ? '+' : (v < 0 ? '−' : '±')) + Math.abs(v) + '%p'; }
+  function keyLabel(k) {
+    if (k === 'pz') return '관계 퍼즐';
+    const parts = k.split('/');
+    return (MODE_NAMES[parts[0]] || parts[0]) + (parts[1] === 'opp' ? ' · 반대' : '');
+  }
+  function trendRow(wrap, left, right) {
+    const row = document.createElement('div');
+    row.className = 'trendrow';
+    const a = document.createElement('span');
+    a.textContent = left;
+    const b = document.createElement('span');
+    b.textContent = right;
+    row.appendChild(a); row.appendChild(b);
+    wrap.appendChild(row);
+  }
+  function trendNote(wrap, text) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = text;
+    wrap.appendChild(p);
+  }
+  // Level change over the last two weeks per task, plateaus, and own-baseline differences by time and condition.
+  function renderTrends() {
+    const log = store.log, now = Date.now();
+    const keys = [];
+    log.forEach(function (e) { if (keys.indexOf(e.k) < 0) keys.push(e.k); });
+    const tw = $('trendText');
+    tw.innerHTML = '';
+    let shown = 0, partial = false;
+    const plateaus = [];
+    keys.forEach(function (k) {
+      const c = levelChange(log, k, now, 14);
+      if (!c) return;
+      const unit = k === 'pz' ? '레벨 ' : 'N=';
+      const d = c.to - c.from;
+      trendRow(tw, keyLabel(k), unit + c.from + ' → ' + unit + c.to + (d ? ' (' + (d > 0 ? '+' : '−') + Math.abs(d) + ')' : ' (그대로)'));
+      shown++;
+      if (!c.full) partial = true;
+      const run = plateauRun(log, k);
+      if (run >= 10) plateaus.push(keyLabel(k) + ' ' + unit + c.to + '에서 ' + run + '회째');
+    });
+    $('trendBox').hidden = shown === 0;
+    if (plateaus.length) {
+      trendNote(tw, plateaus.join(', ') + '입니다. 한동안 제자리인 것은 흔한 일이고 실패가 아닙니다. 다른 모드를 하거나 하루 쉬어 보세요.');
+    }
+    if (shown) trendNote(tw, (partial ? '2주 전 기록이 없는 과제는 첫 기록부터 셉니다. ' : '') + '오르는 속도는 사람마다 크게 달라서, 남과 비교하지 않고 내 흐름만 봅니다.');
+
+    const cw = $('ctxText');
+    cw.innerHTML = '';
+    const factors = [
+      { name: '시간대', of: function (e) { return timeBand(e.ts); }, labels: { morning: '아침(5~11시)', day: '낮(11~17시)', evening: '저녁(17~22시)', night: '밤(22~5시)' } },
+      { name: '지난밤 잠', of: function (e) { return e.cd ? e.cd[0] : null; }, labels: { 0: '적게', 1: '평소만큼', 2: '많이' } },
+      { name: '피로', of: function (e) { return e.cd ? e.cd[1] : null; }, labels: { 0: '낮음', 1: '보통', 2: '높음' } },
+      { name: '직전 운동', of: function (e) { return e.cd ? e.cd[2] : null; }, labels: { 0: '안 함', 1: '함' } }
+    ];
+    let rows = 0;
+    factors.forEach(function (f) {
+      const gs = residualGroups(log, f.of, 3);
+      if (gs.length < 2) return;
+      const order = Object.keys(f.labels);
+      gs.sort(function (a, b) { return order.indexOf(String(a.group)) - order.indexOf(String(b.group)); });
+      const h = document.createElement('p');
+      h.className = 'trendhead';
+      h.textContent = f.name;
+      cw.appendChild(h);
+      gs.forEach(function (g) { trendRow(cw, f.labels[g.group], pp(g.mean) + ' · ' + g.n + '회'); });
+      rows++;
+    });
+    $('ctxBox').hidden = rows === 0;
+  }
   // Puzzle rule accuracy, confidence and the self-experiment, under the main records.
   function renderLab() {
     const rules = store.pz.rules;
@@ -1853,15 +2309,22 @@ function planSession(history, levels, pzLevel) {
         wrap.appendChild(row);
       });
 
-    const cal = store.pz.cal.slice(-60);
+    const cal = store.pz.cal;
     $('metaBox').hidden = cal.length === 0;
     if (cal.length) {
-      const sure = cal.filter(function (c) { return c[0] === 2; });
-      const sureWrong = sure.filter(function (c) { return !c[1]; }).length;
-      const au = cal.length >= 10 ? auroc2(cal) : null;
-      $('metaSummary').textContent = '최근 ' + cal.length + '문제 · ' +
-        (au === null ? '10문제 이상 모이고 정답과 오답이 모두 있어야 판별력을 계산합니다.' : '판별력 ' + au.toFixed(2) + ' (0.5는 확신도가 정답과 오답을 못 가려내는 수준, 1은 완벽)') +
-        ' · 「확실함」 ' + sure.length + '문제 중 틀림 ' + sureWrong + '문제';
+      const mw = $('metaTable');
+      mw.innerHTML = '';
+      [[2, '확실함'], [1, '아마도'], [0, '찍음']].forEach(function (c) {
+        const xs = cal.filter(function (r) { return r[0] === c[0]; });
+        if (!xs.length) return;
+        const ok = xs.filter(function (r) { return r[1]; }).length;
+        trendRow(mw, '「' + c[1] + '」', xs.length + '문제 · 정답 ' + pct(ok / xs.length));
+      });
+      const st = auroc2Strat(cal);
+      $('metaSummary').textContent = '확신할수록 정답률이 높으면 확신도가 잘 맞는 것입니다. ' +
+        (st && st.n >= 60
+          ? '레벨별로 따로 잰 판별력 ' + st.value.toFixed(2) + ' (' + st.n + '문제, 0.5는 정답과 오답을 못 가려냄, 1은 완벽). 수백 문제가 쌓이기 전에는 크게 흔들리는 참고값이고, 이 퍼즐 안에서의 점수입니다.'
+          : '확신도를 매긴 문제가 60개를 넘으면 판별력도 보여 드립니다(지금 ' + (st ? st.n : 0) + '개).');
     }
 
     const st = expStats(store.exp.log);
@@ -1875,7 +2338,11 @@ function planSession(history, levels, pzLevel) {
         txt += '. 차이 ' + so(st.diff) + '%p, 95% 구간 ' + so(st.lo) + ' ~ ' + so(st.hi) + '%p. ';
         txt += st.lo > 0 ? '확신도를 물을 때 더 잘 푸는 쪽으로 보입니다.'
           : (st.hi < 0 ? '확신도를 물을 때 덜 잘 푸는 쪽으로 보입니다.' : '구간이 0을 포함하므로 아직 차이가 있다고 보기 어렵습니다.');
-        txt += ' 조건은 무작위로 정해서 레벨이 오르내린 영향은 양쪽에 고르게 나뉩니다.';
+        const perm = expPermP(store.exp.log, 2000, 7);
+        const tr = expTrendDiff(store.exp.log);
+        txt += ' 무작위 순열 검정 p = ' + perm.toFixed(2) + '.';
+        if (tr) txt += ' 세트 순서에 따른 추세를 뺀 차이 ' + so(tr.diff) + '%p (95% 구간 ' + so(tr.lo) + ' ~ ' + so(tr.hi) + '%p).';
+        txt += ' 조건은 무작위로 정해서 레벨이 오르내린 영향은 양쪽에 고르게 나뉩니다. 다만 이어서 푼 세트끼리는 서로 닮기 쉬워 구간이 실제보다 좁게 나올 수 있고, 결과를 미리 기대하면 그 기대가 점수를 바꿀 수도 있습니다.';
       }
       $('expSummary').textContent = txt;
     }
@@ -1897,8 +2364,12 @@ function planSession(history, levels, pzLevel) {
     store.pz.rules = {};
     store.pz.cal = [];
     store.exp.log = [];
+    store.log = [];
+    store.transfer = [];
+    store.pz.copy = 0;
     saveStore();
     renderRecords();
+    renderSpanCard();
   }
 
   /* ---------- sound ---------- */
@@ -1985,6 +2456,7 @@ function planSession(history, levels, pzLevel) {
       state.btns.push(b);
     });
 
+    $('playTip').textContent = TIPS[cfg.mode] || '';
     if (n === 1) $('keysHint').textContent = 'Space · Enter · J';
     else $('keysHint').textContent = state.channels.map(function (ch, i) { return KEYSHOW[n][i] + ' ' + LABEL[ch.mode]; }).join(' · ');
     void cfg;
@@ -2087,7 +2559,10 @@ function planSession(history, levels, pzLevel) {
     clearTimeout(state.timer);
     clearTimeout(state.breathTimer);
     clearTimeout(state.restTimer);
+    clearTimeout(state.spanTimer);
     state.session = null;
+    state.cond = null;
+    state.span = null;
     state.running = false;
     state.paused = false;
     $('stage').classList.remove('paused');
@@ -2138,6 +2613,8 @@ function planSession(history, levels, pzLevel) {
       lure: !!cfg.lure, lu: [lureN, lureFA]
     });
     store.history = store.history.slice(0, 60);
+    logEntry(cfg.mode + '/' + cfg.rule, cfg.n, acc);
+    if (state.session) (state.session.accs = state.session.accs || []).push(acc);
     state.nextN = nextLevel(cfg.n, acc);
     store.levels[cfg.mode + '/' + cfg.rule] = state.nextN;
     saveStore();
@@ -2174,16 +2651,34 @@ function planSession(history, levels, pzLevel) {
       body.appendChild(block);
     });
 
+    $('resKind').textContent = '블록 결과';
     let advice, nextLabel;
     if (state.nextN > cfg.n) { advice = '정확도가 85% 이상이어서 다음 블록은 N=' + state.nextN + '로 올립니다.'; nextLabel = 'N=' + state.nextN + '로 다음 블록'; }
     else if (state.nextN < cfg.n) { advice = '정확도가 60% 미만이어서 다음 블록은 N=' + state.nextN + '로 낮춥니다.'; nextLabel = 'N=' + state.nextN + '로 다음 블록'; }
     else if (acc >= 0.85) { advice = '최고 레벨(N=' + MAX_N + ')에서도 정확도가 높습니다. 속도를 줄이거나 직전 자극 표시를 끄거나 모드를 올려 보세요.'; nextLabel = 'N=' + cfg.n + '로 한 번 더'; }
     else { advice = '60~85% 구간이므로 같은 레벨에서 한 번 더 해 봅니다.'; nextLabel = 'N=' + cfg.n + '로 한 번 더'; }
     if (lureN >= 3 && lureFA / lureN >= 0.4 && lureFA / lureN > (otherN ? otherFA / otherN : 0) + 0.2) {
-      advice += ' 미끼에 자주 속았습니다. 한 칸 앞이나 한 칸 더 전의 변화와 헷갈렸다는 뜻이니, 누르기 전에 정확히 N번째 전의 변화인지 한 번 더 짚어 보세요.';
+      advice += ' 미끼에 자주 속았습니다. 한 칸 앞이나 한 칸 더 전의 변화와 헷갈렸다는 뜻이니, 누르기 전에 정확히 N번째 전의 변화인지 한 번 더 짚어 보세요. 미끼는 블록마다 몇 번뿐이라 여러 블록을 보고 판단하세요.';
+    }
+    // Long practice brings more mind-wandering; a clear drop from the first block of the session is worth a break.
+    const sa = state.session && state.session.accs;
+    if (sa && sa.length >= 3 && acc <= sa[0] - 0.15) {
+      advice += ' 이번 세션 첫 블록보다 정확도가 15%p 이상 낮습니다. 모드 차이일 수도 있지만, 오래 할수록 딴생각이 늘어나는 경향이 있으니 피곤하면 쉬었다 하세요.';
     }
     $('resAdvice').textContent = advice;
     $('resHint').hidden = false;
+    const key = cfg.mode + '/' + cfg.rule;
+    const hold = $('btnHold');
+    hold.hidden = !(state.nextN > cfg.n);
+    hold.textContent = '이 모드는 다음에도 N=' + cfg.n + '로 하기';
+    hold.onclick = function () {
+      state.nextN = cfg.n;
+      store.levels[key] = cfg.n;
+      saveStore();
+      hold.hidden = true;
+      $('resAdvice').textContent = '다음에도 N=' + cfg.n + '로 합니다. 피곤하거나 아직 버겁다면 같은 N을 더 다져도 됩니다.';
+      wireNext('N=' + cfg.n + '로 한 번 더', function () { setRadio('n', state.nextN); startBlock(); });
+    };
     wireNext(nextLabel, function () { setRadio('n', state.nextN); startBlock(); });
     showScreen('Result');
   }
@@ -2341,13 +2836,27 @@ function planSession(history, levels, pzLevel) {
     else startBlock({ mode: it.mode, rule: it.rule, n: it.n });
   }
   function startSession() {
-    state.session = { items: planSession(store.history, store.levels, store.pz.level), idx: 0 };
+    state.session = { items: planSession(store.history, store.levels, store.pz.level), idx: 0, accs: [] };
+    state.cond = null;
     if ($('optSound').checked) initAudio();
+    if ($('optCond').checked) showCheck();
+    else proceedSession();
+  }
+  function proceedSession() {
     if ($('optBreath').checked) startBreath();
     else startItem(state.session.items[0]);
   }
+  function showCheck() {
+    setRadio('cSleep', 1);
+    setRadio('cTired', 1);
+    setRadio('cEx', 0);
+    const h = new Date().getHours();
+    $('lateNote').hidden = !(h >= 23 || h < 5);
+    showScreen('Check');
+  }
   function endSession() {
     state.session = null;
+    state.cond = null;
     store.sessionDay = dayNum(Date.now());
     saveStore();
     renderRecords();
@@ -2473,7 +2982,7 @@ function planSession(history, levels, pzLevel) {
     if ($('optExp').checked) { arm = nextArm(); ask = arm === 'cr'; }
     saveStore();
     state.running = false;
-    state.pz = { level: level, items: items, i: 0, results: [], t0: 0, answered: false, btns: [], sel: -1, ask: ask, arm: arm };
+    state.pz = { level: level, items: items, i: 0, results: [], t0: 0, answered: false, btns: [], sel: -1, ask: ask, arm: arm, think: $('optThink').checked };
     showScreen('Puzzle');
     showPuzzle();
   }
@@ -2497,6 +3006,7 @@ function planSession(history, levels, pzLevel) {
     $('pzOpts').innerHTML = '';
     $('pzOpts').className = 'pzopts';
     $('pzOpts').hidden = false;
+    $('btnReveal').hidden = true;
     $('pzWork').hidden = true;
     $('pzConf').hidden = true;
     $('pzFb').textContent = '';
@@ -2533,9 +3043,17 @@ function planSession(history, levels, pzLevel) {
   }
   function askHint() { return state.pz.ask ? ' 고른 뒤 확신 정도를 누르면 채점됩니다.' : ''; }
   function showMatrix(p, practice) {
-    $('pzPrompt').textContent = (practice ? '방금 본 규칙 하나만 쓰는 연습 문제입니다. ' : '') + '규칙을 찾아 빈칸에 들어갈 그림을 고르세요.' + askHint();
+    const think = state.pz.think;
+    $('pzPrompt').textContent = (practice ? '방금 본 규칙 하나만 쓰는 연습 문제입니다. ' : '') +
+      (think ? '보기를 보기 전에 빈칸에 들어갈 그림을 머릿속으로 먼저 정하세요. 그다음 보기를 펼쳐 고릅니다.' : '규칙을 찾아 빈칸에 들어갈 그림을 고르세요.') + askHint();
     fillGrid(p.cells, p.names, true, false);
     p.options.forEach(function (t, k) { addOption(pzSVG(t, p.names, false), k); });
+    if (think) { $('pzOpts').hidden = true; $('btnReveal').hidden = false; }
+  }
+  function revealOptions() {
+    $('pzOpts').hidden = false;
+    $('btnReveal').hidden = true;
+    if (state.pz) state.pz.thinkSec = (Date.now() - state.pz.t0) / 1000;
   }
   function showAnalog(p) {
     $('pzPrompt').textContent = '구조 유추: 위 ' + PZ_ATTR[p.A].label + ' 예시와 같은 규칙을 따르는 ' + PZ_ATTR[p.B].label + ' 그림을 고르세요. 겉모양이 아니라 칸 사이의 관계를 비교합니다.' + askHint();
@@ -2582,12 +3100,14 @@ function planSession(history, levels, pzLevel) {
   }
   // Rule stats with a short memory (old answers fade by 10% per new one). A wrong matrix answer counts only
   // against the attributes where the chosen option was off; the rest of that option tells nothing.
-  function recordRules(p, k, ok) {
+  // A confidently wrong answer counts as 1.5 errors, so that rule comes back sooner (surprising errors are the ones
+  // worth revisiting, and they can return a week later).
+  function recordRules(p, k, ok, hc) {
     const now = Date.now();
     const touch = function (kind, err) {
       const r = store.pz.rules[kind] || { n: 0, e: 0, tn: 0, te: 0, last: 0 };
       r.n = Math.round((r.n * 0.9 + 1) * 1000) / 1000;
-      r.e = Math.round((r.e * 0.9 + (err ? 1 : 0)) * 1000) / 1000;
+      r.e = Math.round((r.e * 0.9 + (err ? (hc ? 1.5 : 1) : 0)) * 1000) / 1000;
       r.tn = (r.tn || 0) + 1;
       r.te = (r.te || 0) + (err ? 1 : 0);
       r.last = now;
@@ -2606,20 +3126,25 @@ function planSession(history, levels, pzLevel) {
     const it = pz.items[pz.i], p = it.p;
     const ok = k === p.correct;
     const hasConf = conf === 0 || conf === 1 || conf === 2;
-    const bad = recordRules(p, k, ok);
+    const hc = !ok && conf === 2;
+    const bad = recordRules(p, k, ok, hc);
+    const copy = ok ? null : pzCopyOf(p, k);
+    if (copy) store.pz.copy++;
     let diag = '';
     if (!ok) {
       if (p.type === 'analog') diag = '고른 그림의 구조는 「' + PZ_KIND_NAMES[p.options[k].kind] + '」이고, 예시의 구조는 「' + PZ_KIND_NAMES[p.kind] + '」입니다.';
-      else if (bad.length) diag = '어긋난 규칙: ' + bad.map(function (a) { return PZ_ATTR[a.name].label + '(' + PZ_KIND_NAMES[a.kind] + ')'; }).join(', ');
+      else {
+        if (copy) diag = '빈칸 ' + (copy === 'left' ? '왼쪽' : '위쪽') + ' 칸을 그대로 고른 반복 오류입니다. 규칙을 적용하지 않고 이웃 칸을 베낀 셈입니다. ';
+        if (bad.length) diag += '어긋난 규칙: ' + bad.map(function (a) { return PZ_ATTR[a.name].label + '(' + PZ_KIND_NAMES[a.kind] + ')'; }).join(', ');
+      }
     }
-    const hc = !ok && conf === 2;
     // For review: the rules that were misapplied (matrix) or the two structures that were confused (analogy).
-    const brief = ok ? '' : (p.type === 'analog' ? diag : '어긋난 규칙 → ' + bad.map(pzDescribe).join(' / '));
+    const brief = ok ? '' : (p.type === 'analog' ? diag : (copy ? '이웃 칸 반복 · ' : '') + '어긋난 규칙 → ' + bad.map(pzDescribe).join(' / '));
     if (isScored(it)) {
       pz.results.push({ ok: ok, sec: (Date.now() - pz.t0) / 1000, conf: hasConf ? conf : null, type: p.type, brief: brief });
       if (hasConf) {
-        store.pz.cal.push([conf, ok ? 1 : 0]);
-        if (store.pz.cal.length > 200) store.pz.cal = store.pz.cal.slice(-200);
+        store.pz.cal.push([conf, ok ? 1 : 0, pz.level]);
+        if (store.pz.cal.length > 600) store.pz.cal = store.pz.cal.slice(-600);
       }
     }
     saveStore();
@@ -2658,6 +3183,7 @@ function planSession(history, levels, pzLevel) {
     if (pz.arm) entry.arm = pz.arm;
     store.history.unshift(entry);
     store.history = store.history.slice(0, 60);
+    logEntry('pz', level, acc);
     if (pz.arm) {
       store.exp.log.push({ ts: now, arm: pz.arm, acc: acc, lv: level });
       if (store.exp.log.length > 300) store.exp.log = store.exp.log.slice(-300);
@@ -2669,6 +3195,8 @@ function planSession(history, levels, pzLevel) {
     store.pz.sets = (store.pz.sets || 0) + 1;
     saveStore();
 
+    $('btnHold').hidden = true;
+    $('resKind').textContent = '퍼즐 결과';
     $('resAcc').textContent = Math.round(acc * 100) + '%';
     $('resSub').textContent = '관계 퍼즐 · 레벨 ' + level + ' · ' + n + '문제 중 ' + right + '문제 정답 · 풀이 시간 중앙값 ' + Math.round(med) + '초' +
       (pz.arm ? ' · 자기 실험: 이번 세트는 확신도를 ' + (pz.arm === 'cr' ? '물었습니다' : '묻지 않았습니다') : '');
@@ -2717,23 +3245,245 @@ function planSession(history, levels, pzLevel) {
     if (next > level) { advice = '6문제 중 5문제 이상 맞혀서 다음 퍼즐은 레벨 ' + next + '로 올립니다.'; label = '레벨 ' + next + ' 퍼즐 계속'; }
     else if (next < level) { advice = '정답이 3문제 이하여서 다음 퍼즐은 레벨 ' + next + '로 낮춥니다.'; label = '레벨 ' + next + ' 퍼즐 계속'; }
     else { advice = '같은 레벨에서 한 번 더 풀어 봅니다. 틀린 규칙은 다음 세트에 더 자주 나옵니다.'; label = '레벨 ' + next + ' 퍼즐 한 번 더'; }
+    advice += ' 규칙을 섞어 풀면 연습 중 정답률이 낮게 느껴지기 쉬운데, 그래도 나중 깜짝 시험에서는 더 나았다는 연구가 있습니다.';
     $('resAdvice').textContent = advice;
     wireNext(label, startPuzzleSet);
     showScreen('Result');
   }
 
+  /* ---------- research library ---------- */
+  // Filled in at build time from the reviewed study list (research/library.json).
+  const RESEARCH = /*RESEARCH_DATA*/[{"id":21,"domain":"wm","title":"Can we enhance working memory? Bias and effectiveness in cognitive training studies","authors":"Rodas et al.","year":2024,"venue":"Psychonomic Bulletin & Review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11543728","design":"메타분석","finding":"작업기억 훈련 효과는 작았고(SMD 0.18) 훈련과 비슷한 과제에서만 컸으며, 유동지능은 나아지지 않았다.","strength":"강함","apply":"적용","feature":"전이 점검","use":"지능 향상을 약속하지 않고, 앱에서 연습하지 않는 과제(거꾸로 숫자 폭)로 변화를 따로 잰다."},{"id":23,"domain":"wm","title":"Examining Working Memory Training for Healthy Adults: A Second-Order Meta-Analysis","authors":"Syed et al.","year":2024,"venue":"Journal of Intelligence","url":"https://doi.org/10.3390/jintelligence12110114","design":"무작위 대조 시험 메타분석 6편의 2차 메타분석 · 18~55세 건강한 성인","finding":"건강한 성인에서 작업기억 훈련은 작지만 유의한 효과(SMD 약 0.34)를 보였고, 실제 영향은 제한적일 수 있다.","strength":"강함","apply":"설명","feature":"효과에 대한 안내","use":"훈련한 과제와 비슷한 과제에서는 나아질 수 있지만 지능 향상은 입증되지 않았다고 안내한다."},{"id":28,"domain":"wm","title":"Working memory related functional connectivity in adult ADHD and its amenability to training: A randomized controlled trial","authors":"Tolonen et al.","year":2024,"venue":"NeuroImage: Clinical","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11602582","design":"무작위 대조 시험 · 듀얼 n-back 대 활성 대조(게임) · 5주 · ADHD 성인 42명","finding":"5주 이중 n-back 훈련은 활성 대조군과 비교해 뇌 기능적·구조적 연결성을 바꾸지 못했다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"'뇌가 바뀐다'는 식의 문구를 넣지 않는다."},{"id":33,"domain":"wm","title":"Experimental investigation of training schedule on home-based working memory training in healthy older adults","authors":"Booth et al.","year":2023,"venue":"Frontiers in Psychology","url":"https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1165275","design":"무작위 활성 대조 시험 · 분산 대 집중 일정 · 온라인 16회 · 완료 71명","finding":"집중 일정과 분산 일정 결과가 비슷했고, 훈련 n-back만 좋아지고 숫자폭이나 관계추론 전이는 없었다.","strength":"약함","apply":"설명","feature":"세션 구성","use":"일정은 자유롭게 두고, 퍼즐 실력은 퍼즐 규칙별 정답률로 따로 보여 준다."},{"id":35,"domain":"wm","title":"Unicorn, Hare, or Tortoise? Using Machine Learning to Predict Working Memory Training Performance","authors":"Feng et al.","year":2023,"venue":"Journal of Cognition","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10487130","design":"연구 3건 통합 관찰 분석 · n-back 약 10회 · 472명 · 군집 분석과 머신러닝","finding":"n-back 훈련 곡선은 고·중·저 수행의 세 집단으로 나뉘었고, 사전 특성으로 고수행자를 어느 정도 예측할 수 있었다.","strength":"약함","apply":"적용","feature":"최근 2주 변화","use":"같은 레벨에 10번 넘게 머물면 정체를 실패로 표시하지 않고 모드 바꾸기나 휴식을 제안한다."},{"id":24,"domain":"wm","title":"Cognitive Training: A Field in Search of a Phenomenon","authors":"Gobet et al.","year":2023,"venue":"Perspectives on Psychological Science","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9903001/","design":"2차 메타분석(메타분석 14편, 표본 332개, 약 2만 2천 명)에 기반한 이론 리뷰","finding":"인지 훈련의 먼 전이 효과는 전체적으로 0에 가깝고, 근전이만 실재하며 겉보기 효과는 비특이 요인 탓일 수 있다고 주장한다.","strength":"논쟁 중","apply":"설명","feature":"효과에 대한 안내","use":"'머리가 좋아진다' 같은 문구를 쓰지 않고, 앱의 목표를 과제 숙달과 규칙 학습으로 한정한다."},{"id":22,"domain":"wm","title":"Near transfer to an unrelated N-back task mediates the effect of N-back working memory training on matrix reasoning","authors":"Pahor et al.","year":2022,"venue":"Nature Human Behaviour","url":"https://doi.org/10.1038/s41562-022-01384-w","design":"무작위 대조 시험 3건 통합","finding":"훈련하지 않은 n-back에서 나아진 사람일수록 행렬 추론도 나아졌다.","strength":"중간","apply":"적용","feature":"전이 점검","use":"훈련하지 않은 과제로 가끔 근전이를 재는 점검을 넣었다. 연구는 훈련하지 않은 n-back을 썼고, 앱은 거꾸로 숫자 폭을 쓴다."},{"id":25,"domain":"wm","title":"Expectation effects in working memory training","authors":"Parong et al.","year":2022,"venue":"Proceedings of the National Academy of Sciences","url":"https://doi.org/10.1073/pnas.2209308119","design":"온라인 무작위 대조 시험 · 2×2(n-back 대 상식 퀴즈, 위약 대 노시보 안내) · 20회 · 125명 분석","finding":"기대 수준이 사후 검사 점수를 바꿨고, 디브리핑 뒤 지연 검사에서는 기대 효과가 사라졌다.","strength":"중간","apply":"적용","feature":"전이 점검","use":"전이 점검을 시작하기 전에 예상(지난번보다 어떨지)을 먼저 기록해, 기대와 결과를 나란히 보여 준다."},{"id":27,"domain":"wm","title":"Adaptive working memory training does not produce transfer effects in cognition and neuroimaging","authors":"Ripp et al.","year":2022,"venue":"Translational Psychiatry","url":"https://doi.org/10.1038/s41398-022-02272-7","design":"무작위 단일 맹검 활성 대조 시험 · 적응형 n-back 대 저난도 · 8주 · 중년 55명","finding":"적응형 n-back 훈련은 훈련 과제만 좋아졌고, 인지 전이나 뇌 영상 변화는 대조군과 다르지 않았다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"N이 오르는 것은 이 과제의 숙달 지표일 뿐 전이를 뜻하지 않는다고 안내한다."},{"id":31,"domain":"wm","title":"Training Working Memory for Two Years - No Evidence of Transfer to Intelligence","authors":"Watrin et al.","year":2022,"venue":"Journal of Experimental Psychology: Learning, Memory, and Cognition","url":"https://doi.org/10.1037/xlm0001135","design":"2년 비무작위 종단 연구 · 작업기억 과제 3개 약 40회 · 훈련 112명 대 대조 113명","finding":"2년간 장기 훈련해도 훈련한 작업기억 과제는 크게 늘었지만 유동지능과 결정지능은 변하지 않았다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"연속일과 일일 목표는 꾸준함을 돕는 장치로만 쓰고, 오래 할수록 지능이 오른다는 메시지는 쓰지 않는다."},{"id":26,"domain":"wm","title":"Training-induced improvement in working memory tasks results from switching to efficient strategies","authors":"Malinovitch et al.","year":2021,"venue":"Psychonomic Bulletin & Review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8062341/","design":"공간 n-back 두 집단 비교 · 28명 · 전략 안내 대 안내 없이 40회","finding":"n-back 향상은 용량 증가보다 효율적 전략 발견에서 오며, 전략을 알려주면 몇 회 만에 같은 수준에 이른다.","strength":"약함","apply":"적용","feature":"모드별 요령","use":"블록 화면에 모드마다 변화량을 짧게 되뇌는 요령을 보여 준다. 요령 안내가 향상 속도를 바꾸는지는 따로 재지 않는다."},{"id":34,"domain":"wm","title":"Exploring Individual Differences as Predictors of Performance Change During Dual-N-Back Training","authors":"Ørskov et al.","year":2021,"venue":"Journal of Cognitive Enhancement","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9431390","design":"군집 무작위 시험 자료 2차 분석 · 잠재 성장 모형 · 듀얼 n-back 완료 217명","finding":"작업기억과 지능이 높을수록 시작점과 향상 속도가 모두 높았고, 수면과 주의는 시작점만 예측했다.","strength":"약함","apply":"적용","feature":"최근 2주 변화","use":"향상 속도는 사람마다 다르다고 안내하고, 다른 사람과 비교하지 않고 내 기록만 보여 준다."},{"id":32,"domain":"wm","title":"Investigating the Effects of Spacing on Working Memory Training Outcome: A Randomized, Controlled, Multisite Trial in Older Adults","authors":"Jaeggi et al.","year":2020,"venue":"The Journals of Gerontology, Series B","url":"https://doi.org/10.1093/geronb/gbz090","design":"다기관 무작위 대조 시험 · n-back 대 지식 훈련 · 20회 · 간격 일정 3가지 · 노인 183명","finding":"하루 2회, 매일, 격일 간격은 훈련 성과에 거의 차이가 없었고, 작은 근전이는 3개월 뒤에도 남았다.","strength":"중간","apply":"설명","feature":"세션 구성","use":"하루 한 번 세션이면 되도록 두고, 세션 쪼개기나 강제 간격은 두지 않았다."},{"id":29,"domain":"wm","title":"Locating neural transfer effects of n-back training on the central executive: a longitudinal fMRI study","authors":"Miró-Padilla et al.","year":2020,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7089996/","design":"종단 fMRI · 훈련 25명 대 무활동 대조 27명 · 5주 뒤 추적","finding":"1주 n-back 훈련 뒤 행동 전이는 없었으나 전전두엽 활성이 줄었고 5주 뒤에도 유지되어 효율 향상 가능성을 시사한다.","strength":"약함","apply":"제외","feature":"","use":"뇌 활성 감소가 효율 향상인지 해석이 불확실해 앱 설명에 쓰지 않았다."},{"id":30,"domain":"wm","title":"Working memory updating training promotes plasticity & behavioural gains: a systematic review & meta-analysis","authors":"Pappa et al.","year":2020,"venue":"Neuroscience & Biobehavioral Reviews","url":"https://strathprints.strath.ac.uk/id/eprint/83154","design":"갱신 훈련 행동·뇌영상 연구의 체계적 문헌고찰과 메타분석","finding":"갱신 훈련은 훈련 과제에서 큰 효과, 같은 영역 과제에서 중간 근전이, 다른 영역에서는 유의한 전이가 없었다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"n-back의 효과는 같은 구조의 갱신 과제에 한정된다고 보고, 퍼즐로의 전이를 약속하지 않는다."},{"id":36,"domain":"wm","title":"Working memory training involves learning new skills","authors":"Gathercole et al.","year":2018,"venue":"Journal of Memory and Language","url":"https://doi.org/10.1016/j.jml.2018.10.003","design":"무작위 대조 시험 23편 메타분석과 재분석 2건(인지 루틴 틀)","finding":"전이는 훈련에서 익힌 새로운 인지 루틴이 구조가 비슷한 과제에 쓰일 때만 나타난다는 틀을 제시한다.","strength":"이론","apply":"설명","feature":"예제 → 연습 → 섞기","use":"새 규칙에 풀이 예제와 같은 규칙 연습을 먼저 두는 설계가 이 틀과 맞는다고 본다."},{"id":15,"domain":"wm","title":"Neural mechanisms of interference control underlie the relationship between fluid intelligence and working memory span","authors":"Burgess et al.","year":2011,"venue":"Journal of Experimental Psychology: General","url":"https://doi.org/10.1037/a0024695","design":"fMRI 연구","finding":"미끼 시행에서의 간섭 통제 관련 뇌 활동이 작업기억 폭과 유동지능의 관계를 설명했다.","strength":"중간","apply":"적용","feature":"미끼 시행","use":"미끼 시행에서의 오경보를 다른 비표적 오경보와 나눠 보여 준다."},{"id":14,"domain":"wm","title":"Working memory, attention control, and the n-back task: A question of construct validity","authors":"Kane et al.","year":2007,"venue":"Journal of Experimental Psychology: Learning, Memory, and Cognition","url":"https://doi.org/10.1037/0278-7393.33.3.615","design":"개인차 연구","finding":"n-back의 미끼 시행은 주의 통제를 요구했고, n-back 점수는 다른 작업기억 검사와 상관이 약했다.","strength":"중간","apply":"적용","feature":"미끼 시행","use":"미끼 시행을 늘리는 옵션을 두고, 미끼에 속은 비율을 따로 보여 준다."},{"id":42,"domain":"rel","title":"Rethinking rule diversity in figural matrices: A log file analysis on the role of task switching and implications from a validation study","authors":"Weber et al.","year":2026,"venue":"Intelligence","url":"https://univertest.sulb.uni-saarland.de/bitstream/20.500.11880/42011/1/1-s2.0-S016028962600019X-main.pdf","design":"연구 2건 · 209명, 258명 · 로그 파일 분석과 타당화","finding":"문항마다 규칙이 바뀌는 행렬은 과제 전환 능력과 관련됐고, 같은 규칙이 이어지는 혼합형 검사도 타당도가 비슷했다.","strength":"중간","apply":"설명","feature":"예제 → 연습 → 섞기","use":"문항마다 규칙이 바뀌면 과제 전환 능력도 함께 요구된다는 근거로, 새 규칙을 먼저 따로 연습시키는 순서를 뒷받침한다."},{"id":43,"domain":"rel","title":"Automatic Generation of Rule-Based Raven-Like Matrices in R: The matRiks Package","authors":"Brancaccio et al.","year":2025,"venue":"Applied Psychological Measurement","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12405199","design":"소프트웨어·방법 논문(오픈소스 R 패키지) · 실험 표본 없음","finding":"공간 규칙과 논리 규칙으로 라벤형 행렬을 자동 생성하고, 흔한 오류 유형에 맞춘 오답 보기도 만든다.","strength":"이론","apply":"적용","feature":"반복 오답 보기","use":"레벨 4부터 빈칸 왼쪽·위쪽 칸을 그대로 베낀 보기를 넣고, 그걸 고르면 규칙을 적용하지 않은 반복 오류라고 알려 준다."},{"id":44,"domain":"rel","title":"Relational Integration Demands Are Tracked by Temporally Delayed Neural Representations in Alpha and Beta Rhythms Within Higher-Order Cortical Networks","authors":"Robinson et al.","year":2025,"venue":"Human Brain Mapping","url":"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12231057/","design":"fMRI 40명과 EEG 45명 · 관계 복잡도 3단계 라틴 방진 과제","finding":"관계 복잡도는 전두-두정 등 상위 네트워크의 알파·베타 활동으로 나타났고, 단순 노력 모델보다 더 잘 설명했다.","strength":"중간","apply":"적용","feature":"퍼즐 레벨 설계","use":"레벨이 오를수록 한 문제에서 함께 따져야 하는 속성이 1개에서 5개까지 늘어나도록 짰다."},{"id":41,"domain":"rel","title":"Individual Differences in Strategy and the Item-Position Effect in Reasoning Ability Measures","authors":"von Gugelberg & Troche","year":2025,"venue":"Journal of Intelligence","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12295732/","design":"시선 추적 연구 · 210명 · 레이븐 APM 36문항","finding":"문항 뒤로 갈수록 점수가 달라지는 현상은 추론 능력이 아니라 풀이 전략의 변화와 이어졌다.","strength":"중간","apply":"제외","feature":"","use":"세트가 6문제로 짧아 문항 위치에 따른 정답률은 따로 보지 않는다."},{"id":39,"domain":"rel","title":"The Mental Models Training App: Enhancing verbal reasoning through a cognitive training mobile application","authors":"Cortes et al.","year":2023,"venue":"Frontiers in Psychology","url":"https://doi.org/10.3389/fpsyg.2023.1150210","design":"사전등록 무작위 대조 시험 · 성인 301명 · 무처치 대조와 활성 대조 2개","finding":"추론 훈련 앱은 무처치 집단보다 나았지만, 단순한 적응형 연습 집단보다 더 낫지는 않았다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"효과는 '아무것도 안 한 경우'가 아니라 '단순 연습'과 비교해야 한다는 근거로 본다."},{"id":48,"domain":"rel","title":"Knowledge Representations: Individual Differences in Novel Problem Solving","authors":"Raden & Jarosz","year":2023,"venue":"Journal of Intelligence","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10141221/","design":"온라인 연구 · 대학생 220명 · 도형 유추 규칙 학습 뒤 새 규칙 시험","finding":"새 규칙 풀이는 주로 작업기억 용량이 좌우했고, 규칙을 어떻게 표상하는지가 그 위에 추가 설명력을 가졌다.","strength":"약함","apply":"제외","feature":"","use":"규칙 사이의 유사도를 묻는 성찰 문항은 근거가 약하고 세트가 길어져 넣지 않았다."},{"id":8,"domain":"rel","title":"Generative replay underlies compositional inference in the hippocampal-prefrontal circuit","authors":"Schwartenbeck et al.","year":2023,"venue":"Cell","url":"https://doi.org/10.1016/j.cell.2023.09.004","design":"MEG 연구","finding":"요소를 조합하는 추론에서 해마·전전두 표상이 관계적·조합적이었고, 재생 활동이 조합을 가설처럼 만들었다.","strength":"이론","apply":"설명","feature":"구조 유추 퍼즐","use":"규칙을 요소로 나눠 조합하는 퍼즐 설계의 이론적 배경으로만 소개한다."},{"id":5,"domain":"rel","title":"Curriculum learning for human compositional generalization","authors":"Dekker et al.","year":2022,"venue":"PNAS","url":"https://doi.org/10.1073/pnas.2205582119","design":"실험","finding":"요소를 따로 묶어 차례로 배우는 순서가 처음 보는 조합으로의 일반화를 도왔다.","strength":"중간","apply":"적용","feature":"새 규칙 도입 순서","use":"아직 소개하지 않은 규칙은 그 세트에서 되도록 빼고, 규칙을 한 번에 하나씩 소개한다."},{"id":37,"domain":"rel","title":"The impact of the SMART program on cognitive and academic skills: A systematic review and meta-analysis","authors":"May et al.","year":2022,"venue":"British Journal of Educational Technology","url":"https://eprints.chi.ac.uk/id/eprint/6201/1/Brit%20J%20Educational%20Tech%20-%202022%20-%20May%20-%20The%20impact%20of%20the%20SMART%20program%20on%20cognitive%20and%20academic%20skills%20%20A%20systematic.pdf","design":"체계적 문헌고찰과 메타분석 · 통제 시험 5편 · 195명","finding":"관계 추론 훈련(SMART)은 비언어 IQ에서 중간 정도 효과(g=0.57)를 보였지만 5편 모두 편향 위험이 높았다.","strength":"약함","apply":"설명","feature":"효과에 대한 안내","use":"관계 추론 훈련의 지능 효과는 근거가 약하다고 본다."},{"id":47,"domain":"rel","title":"A systematic review of interleaving as a concept learning strategy","authors":"Firth et al.","year":2021,"venue":"Review of Education","url":"https://doi.org/10.1002/rev3.3266","design":"체계적 문헌고찰 26편 · 메타분석 17편","finding":"예시를 섞어 제시하면 묶어 제시할 때보다 기억과 새 문항 전이가 좋았지만, 근거는 주로 대학생 실험실 연구였다.","strength":"중간","apply":"적용","feature":"예제 → 연습 → 섞기","use":"새 규칙은 예제 뒤에 따로 익히고, 이후 세트에서는 여러 규칙을 섞어 다시 푼다."},{"id":45,"domain":"rel","title":"Relational Integration in the Human Brain: A Review and Synthesis","authors":"Holyoak & Monti","year":2021,"venue":"Journal of Cognitive Neuroscience","url":"https://par.nsf.gov/servlets/purl/10231814","design":"뇌영상·병변·자극 연구 서술 리뷰","finding":"관계 통합은 주로 좌측 전두-두정 네트워크가 맡고, 전두극 부근(RLPFC)이 관계들을 더 높은 관계로 묶는다.","strength":"중간","apply":"설명","feature":"구조 유추 퍼즐","use":"관계 통합은 특정 부위가 아니라 네트워크가 맡는다고 보고, '특정 부위 훈련'이라고 말하지 않는다."},{"id":38,"domain":"rel","title":"Non-verbal IQ Gains from Relational Operant Training Explain Variance in Educational Attainment: An Active-Controlled Feasibility Study","authors":"McLoughlin et al.","year":2021,"venue":"Journal of Cognitive Enhancement","url":"https://link.springer.com/article/10.1007/s41465-020-00187-z","design":"비무작위 활성 대조 연구 · 아동 49명(관계 훈련 대 체스)","finding":"아동 관계 훈련 집단은 비언어 IQ가 올랐으나 체스 집단은 변화가 없었다. 배정이 무작위가 아니라 해석에 한계가 있다.","strength":"약함","apply":"제외","feature":"","use":"아동 대상 소규모 비무작위 연구라 성인에게 효과를 약속하는 근거로 쓰지 않았다."},{"id":46,"domain":"rel","title":"Inferences on a Multidimensional Social Hierarchy Use a Grid-like Code","authors":"Park et al.","year":2021,"venue":"Nature Neuroscience","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8759596","design":"fMRI · 21명 · 숨겨진 4×4 2차원 위계","finding":"추상적인 2차원 관계 공간에서 새 추론을 할 때 내후각피질과 내측 전전두엽에 격자형 신호가 나타났다.","strength":"중간","apply":"제외","feature":"","use":"공간 n-back을 '인지 지도 훈련'이라 부를 근거가 없어 앱 설명에 쓰지 않았다."},{"id":40,"domain":"rel","title":"Looking with the (computer) mouse: How to unveil problem-solving strategies in matrix reasoning without eye-tracking","authors":"Rivollier et al.","year":2021,"venue":"Behavior Research Methods","url":"https://link.springer.com/10.3758/s13428-020-01484-3","design":"실험 2건 · 130명, 64명 · 마우스로 문제와 보기를 오가는 수정판 레이븐 검사","finding":"보기와 문제 사이를 오간 횟수 같은 마우스 기록이 시선추적처럼 풀이 전략과 점수를 예측했다.","strength":"중간","apply":"적용","feature":"먼저 답 떠올리기","use":"보기를 가린 채 빈칸을 먼저 추론하는 옵션을 넣었다. 연구는 마우스 기록으로 전략을 쟀지만 앱은 측정하지 않고 연습 방식만 바꾼다. 이 옵션의 효과는 검증되지 않았다."},{"id":7,"domain":"rel","title":"Transferring structural knowledge across cognitive maps in humans and models","authors":"Mark et al.","year":2020,"venue":"Nature Communications","url":"https://doi.org/10.1038/s41467-020-18254-6","design":"행동 실험과 모델","finding":"사람은 자극이 바뀌어도 앞서 배운 과제의 추상 구조를 새 과제에 옮겨 썼다.","strength":"중간","apply":"적용","feature":"구조 유추 퍼즐","use":"같은 규칙 구조를 숫자·화살표·점처럼 다른 겉모양으로 낸다."},{"id":6,"domain":"rel","title":"Learning and transfer: A general role for analogical encoding","authors":"Gentner et al.","year":2003,"venue":"Journal of Educational Psychology","url":"https://doi.org/10.1037/0022-0663.95.2.393","design":"실험 3건","finding":"두 사례를 나란히 비교하게 하면 따로 공부할 때보다 원리를 새 상황에 더 잘 옮겼다.","strength":"중간","apply":"적용","feature":"구조 유추 퍼즐","use":"숫자로 된 예시와 같은 구조를 가진 그림을 겉모양이 다른 보기 중에서 고르게 한다."},{"id":58,"domain":"learn","title":"Conditions for Effective Learning from Erroneous Examples: A Systematic Review","authors":"Dieterich et al.","year":2025,"venue":"Educational Psychology Review","url":"https://link.springer.com/article/10.1007/s10648-025-10071-x","design":"체계적 문헌고찰 · 논문 33편, 연구 40건","finding":"틀린 풀이를 찾아 고치는 학습은 도움이 될 수 있으나, 오류 표시 방식과 학습자 수준에 따라 달라지고 복잡하면 부담이 된다.","strength":"중간","apply":"제외","feature":"","use":"틀린 풀이를 찾아 고치게 하는 방식은 학습자 수준에 따라 부담이 될 수 있어 넣지 않았다. 대신 내가 고른 오답과 정답을 대조하는 피드백만 둔다."},{"id":50,"domain":"learn","title":"The Distributed Practice Effect on Classroom Learning: A Meta-Analytic Review of Applied Research","authors":"Mawson & Kang","year":2025,"venue":"Behavioral Sciences","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/","design":"메타분석 · 교실 연구 22편 · 효과크기 31개","finding":"수업 현장에서 분산 학습은 몰아서 하기보다 중간 정도(d≈0.54) 낫지만, 연구 간 편차가 매우 컸다.","strength":"강함","apply":"설명","feature":"약점 규칙 우선 출제","use":"간격 효과는 연구마다 크기가 크게 달라, 큰 향상을 약속하지 않는다."},{"id":54,"domain":"learn","title":"High contextual interference improves retention in motor learning: systematic review and meta-analysis","authors":"Czyż et al.","year":2024,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11237090/","design":"메타분석 · 54편 · 2,068명","finding":"운동 학습에서 무작위 순서 연습은 실험실에서 효과가 컸지만 현장 환경에서는 거의 사라졌고 연구 간 편차도 컸다.","strength":"논쟁 중","apply":"설명","feature":"규칙 섞기","use":"섞어 풀기 이득은 환경에 따라 사라질 수 있다고 보고, 모드를 번갈아 하는 세션 구성의 효과도 단정하지 않는다."},{"id":57,"domain":"learn","title":"A Meta-analysis of the Worked Examples Effect on Mathematics Performance","authors":"Barbieri et al.","year":2023,"venue":"Educational Psychology Review","url":"https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf","design":"메타분석 · 55편 · 효과크기 181개","finding":"수학에서 풀이 예제 학습은 중간 효과(g≈0.48)였고, 예제에 자기설명 질문을 덧붙이면 오히려 불리한 경향이 있었다.","strength":"강함","apply":"적용","feature":"새 규칙 예제","use":"새 규칙은 정답 풀이 예제를 먼저 보여 주고, 예제 뒤에 설명을 써 보라고 요구하지 않는다."},{"id":55,"domain":"learn","title":"Retrieval practice may not benefit mathematical word-problem solving","authors":"Huang et al.","year":2023,"venue":"Frontiers in Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9987560/","design":"실험 3건 · 대학생 각 80~120명 · 1주 지연","finding":"풀이 예제를 보고 인출 연습을 한 쪽이 다시 읽은 쪽보다 일주일 뒤 문제 풀이에서 나은 점이 없었다.","strength":"중간","apply":"설명","feature":"새 규칙 예제","use":"인출 연습이 풀이 기술에도 통한다고 단정하지 않고, 새 규칙은 예제부터 보여 준다."},{"id":53,"domain":"learn","title":"A Year of Desirable Difficulties: The Impact of Interleaving Math Practice in Nigeria","authors":"Kremer et al.","year":2023,"venue":"NBER Working Paper 31853","url":"https://www.nber.org/papers/w31853","design":"1년간 군집 무작위 현장 실험 · 나이지리아 초등학교","finding":"섞어 풀기는 단기 시험 점수를 올렸지만 학년 말 누적 평가에는 효과가 없었고, 이득은 하위 학생에게 몰렸다.","strength":"중간","apply":"설명","feature":"규칙 섞기","use":"섞어 풀기가 장기 향상을 보장한다고 말하지 않는다."},{"id":61,"domain":"learn","title":"Optimal timing of treatment for errors in second language learning: A systematic review of corrective feedback timing","authors":"Xu & Zeng","year":2023,"venue":"Frontiers in Psychology","url":"https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1026174","design":"체계적 문헌고찰 · 외국어 학습 연구 20편","finding":"즉시와 지연 피드백 중 무엇이 낫다는 일관된 결론이 없었고, 즉시가 우세한 연구가 절반, 차이 없음이 7편이었다.","strength":"약함","apply":"설명","feature":"풀이 후 피드백","use":"퍼즐 피드백은 즉시 주는 것을 기본으로 둔다. 외국어 학습 연구라는 한계가 있다."},{"id":62,"domain":"learn","title":"Explicitly predicting outcomes enhances learning of expectancy-violating information","authors":"Brod et al.","year":2022,"venue":"Psychonomic Bulletin & Review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9722848","design":"실험 2건 · 고등학생 23명, 대학생 28명 · 동공 측정","finding":"답을 보기 전에 먼저 예측하면 예상 밖의 결과를 더 잘 기억했고, 예측 없이 나중에 추정할 때는 이 이점이 없었다.","strength":"약함","apply":"적용","feature":"확신 오류 가중","use":"답을 먼저 고른 뒤 정답을 보여 주는 흐름을 유지하고, 확신과 결과가 어긋난 문제를 복습에 더 무겁게 반영한다."},{"id":1,"domain":"learn","title":"A Meta-Analytic Review of the Benefit of Spacing out Retrieval Practice Episodes on Retention","authors":"Latimier et al.","year":2021,"venue":"Educational Psychology Review","url":"https://doi.org/10.1007/s10648-020-09572-8","design":"메타분석","finding":"같은 내용을 간격을 두고 다시 떠올리면 몰아서 할 때보다 오래 남았다(g = 0.74). 간격을 점점 늘리는 방식이 더 낫지는 않았다.","strength":"강함","apply":"적용","feature":"약점 규칙 우선 출제","use":"틀린 규칙과 며칠 안 나온 규칙을 다음 세트에 더 자주 낸다."},{"id":52,"domain":"learn","title":"Interleaved practice enhances memory and problem-solving ability in undergraduate physics","authors":"Samani & Pan","year":2021,"venue":"npj Science of Learning","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8589969","design":"사전등록 교실 실험 · 학생 350명 · 역균형화","finding":"섞어 푼 숙제는 연습 중 정답률이 낮고 어렵게 느껴졌지만 이후 깜짝 시험 점수는 더 높았다. 중간고사 차이는 없었다.","strength":"중간","apply":"적용","feature":"규칙 섞기","use":"퍼즐 결과에 '섞어 풀면 연습 중 정답률이 낮게 느껴지기 쉽다'는 안내를 붙인다."},{"id":59,"domain":"learn","title":"When Problem Solving Followed by Instruction Works: Evidence for Productive Failure","authors":"Sinha & Kapur","year":2021,"venue":"Review of Educational Research","url":"https://ouci.dntb.gov.ua/works/4KnMgZq7","design":"메타분석 · 53편 · 비교 166개","finding":"설명 전에 먼저 문제를 풀어 보게 하면 개념 이해와 전이가 더 나았고, 중고등·대학생에서 효과가 컸다.","strength":"논쟁 중","apply":"제외","feature":"","use":"기본은 예제 먼저로 두었다. 먼저 풀어 보게 하는 방식은 처음 배우는 사람에게 예제가 낫다는 근거와 엇갈려 넣지 않았다."},{"id":49,"domain":"learn","title":"Testing (Quizzing) Boosts Classroom Learning: A Systematic and Meta-Analytic Review","authors":"Yang et al.","year":2021,"venue":"Psychological Bulletin","url":"https://scholars.hkbu.edu.hk/en/publications/testing-quizzing-boosts-classroom-learning-a-systematic-and-meta-/","design":"메타분석 · 222편 · 학생 48,478명","finding":"수업 현장에서 퀴즈·시험 형태의 연습은 학업 성취를 중간 정도(g≈0.5) 올렸고, 피드백과 반복 횟수에 따라 효과가 달랐다.","strength":"강함","apply":"적용","feature":"풀이 후 피드백","use":"문제를 먼저 풀고 바로 정답과 어긋난 규칙을 보여 주는 인출 중심 흐름을 쓴다."},{"id":56,"domain":"learn","title":"Learning Mathematics Problem Solving through Test Practice: a Randomized Field Experiment on a Global Scale","authors":"Borgonovi et al.","year":2020,"venue":"Educational Psychology Review","url":"https://link.springer.com/article/10.1007/s10648-020-09520-6","design":"PISA 2012 안의 무작위 현장 실험 2건 · 각 약 1만 9천 명 · 32개국","finding":"수학 연습 문항을 더 풀면 수학 문제 해결이 소폭 늘었으나, 수학이 아닌 문제 해결 검사에는 차이가 없었다.","strength":"중간","apply":"설명","feature":"효과에 대한 안내","use":"연습 효과는 같은 종류의 과제에 한정될 수 있어, 퍼즐 향상이 일반 문제 해결력 향상이라고 말하지 않는다."},{"id":51,"domain":"learn","title":"Optimizing practice scheduling requires quantitative tracking of individual item performance","authors":"Eglington & Pavlik","year":2020,"venue":"npj Science of Learning","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7567101","design":"시뮬레이션(일정 6개와 22개)과 단어 쌍 온라인 실험 1건","finding":"규칙별 정답 이력을 기억 모델로 추적해 적당히 어려운 시점에 복습시키면 고정 간격보다 사흘 뒤 기억이 더 좋았다.","strength":"중간","apply":"적용","feature":"약점 규칙 우선 출제","use":"규칙별 정답 이력과 마지막 출제일로 다시 낼 규칙을 고른다. 단어 암기 실험이라 퍼즐에서의 효과는 확인되지 않았다."},{"id":60,"domain":"learn","title":"The Power of Feedback Revisited: A Meta-Analysis of Educational Feedback Research","authors":"Wisniewski et al.","year":2020,"venue":"Frontiers in Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456","design":"메타분석 · 435편 · 효과크기 994개","finding":"피드백은 평균 중간 효과였고, 정오만 알려 주는 것보다 과제·풀이 과정을 알려 주는 정보형 피드백이 훨씬 효과가 컸다.","strength":"강함","apply":"적용","feature":"오답 진단","use":"오답이면 정오만 알리지 않고 어느 속성의 어떤 규칙이 어긋났는지, 반복 오류인지 한 줄로 알려 준다."},{"id":2,"domain":"learn","title":"Similarity matters: A meta-analysis of interleaved learning and its moderators","authors":"Brunmair et al.","year":2019,"venue":"Psychological Bulletin","url":"https://doi.org/10.1037/bul0000209","design":"메타분석 · 59편","finding":"섞어서 연습하는 효과는 평균 g = 0.42였고, 서로 비슷해 헷갈리는 범주일수록 컸다.","strength":"강함","apply":"적용","feature":"규칙 섞기","use":"한 세트 안에 여러 규칙을 섞고, 정답과 한 속성만 다른 헷갈리기 쉬운 보기를 오답으로 쓴다."},{"id":4,"domain":"learn","title":"Comparing continual task learning in minds and machines","authors":"Flesch et al.","year":2018,"venue":"PNAS","url":"https://doi.org/10.1073/pnas.1800755115","design":"실험과 신경망 모델","finding":"규칙을 하나씩 몰아서 배운 사람이 나중에 규칙이 무작위로 섞인 시험을 더 잘 풀었다.","strength":"중간","apply":"적용","feature":"예제 → 연습 → 섞기","use":"새 규칙은 그 규칙 하나만 쓰는 연습 문제를 먼저 풀고 나서 다른 규칙과 섞는다."},{"id":3,"domain":"learn","title":"The Use of Worked Examples as a Substitute for Problem Solving in Learning Algebra","authors":"Sweller et al.","year":1985,"venue":"Cognition and Instruction","url":"https://doi.org/10.1207/s1532690xci0201_3","design":"실험","finding":"대수 초보자는 문제를 바로 푸는 것보다 풀이 예제를 공부할 때 더 빨리 배웠다.","strength":"강함","apply":"적용","feature":"새 규칙 예제","use":"새 규칙이 처음 나오면 풀이가 다 보이는 예제를 먼저 보여 준다."},{"id":75,"domain":"meta","title":"Advancing equity through metacognitive instruction in higher education: a systematic review","authors":"Chawla","year":2026,"venue":"Frontiers in Education","url":"https://doi.org/10.3389/feduc.2026.1923827","design":"체계적 문헌고찰 · 37편(무작위 대조 시험 11편) · PRISMA, PROSPERO 등록","finding":"명시적 메타인지 교육은 보정을 개선한다는 근거가 있으나, 디지털 도구의 근거는 약하고 논문 내부에 불일치가 있다.","strength":"약함","apply":"제외","feature":"","use":"대학생 대상 종설이고 논문 안에 불일치가 있어 근거로 쓰지 않았다."},{"id":73,"domain":"meta","title":"Repeated Feedback Can Benefit Seven-Year-old's Uncertainty Monitoring in a Memory Task","authors":"Buehler et al.","year":2025,"venue":"Journal of Cognitive Enhancement","url":"https://link.springer.com/article/10.1007/s41465-025-00322-8","design":"학급 단위 무작위 훈련 · 아동 127명 · 6회 · 활성 대조","finding":"확신도와 정확도의 일치를 보여 준 피드백만 모니터링을 조금 개선했고, 단순 정오답 피드백과 기억 정확도는 변화가 없었다.","strength":"약함","apply":"적용","feature":"확신도 보정표","use":"정오만이 아니라 확신 단계별 정답률을 함께 보여 준다. 효과가 작고 아동 대상 연구다."},{"id":71,"domain":"meta","title":"Confidence judgments interfere with perceptual decision making","authors":"Double & Birney","year":2024,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11187068","design":"실험 3건 · 40/40/80명 · 점 세기 과제","finding":"선택과 동시에 확신도를 매기면 느려지고 정확도가 떨어졌지만, 선택 후 따로 매기면 영향이 뚜렷하지 않았다.","strength":"중간","apply":"적용","feature":"확신도 묻기","use":"확신도는 답을 고른 뒤 별도 단계로 묻고, 선택과 동시에 묻지 않는다."},{"id":72,"domain":"meta","title":"Reliable, rapid, and remote measurement of metacognitive bias","authors":"Fox et al.","year":2024,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11213917/","design":"연구 2건 · 52명, 온라인 3,410명 · 재검사 하위 표본 110명, 120명","finding":"확신도 편향은 약 40시행으로도 신뢰도가 높았지만, 메타인지 효율(M-ratio)은 이 과제에서 신뢰할 만하지 않았다.","strength":"중간","apply":"적용","feature":"확신도 보정표","use":"기록에서 확신 단계별 정답률(보정표)을 먼저 보여 주고, 판별력은 보조 지표로 둔다."},{"id":70,"domain":"meta","title":"Do Confidence Ratings Reactively Modify Children's Academic Assessment Performance? Negative Answer from a Three-Year Longitudinal Study","authors":"Zheng et al.","year":2024,"venue":"Journal of Intelligence","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11432981/","design":"종단 연구 · 초등 4학년 795명 · 6회 측정 · 베이즈 분석","finding":"시험 문항마다 확신도를 평가해도 국어와 수학 점수는 바뀌지 않았다는 쪽을 베이즈 분석이 지지했다.","strength":"중간","apply":"설명","feature":"자기 실험","use":"확신도 평가가 성적을 바꾸는지는 연구마다 달라, 자기 실험으로 직접 확인하게 한다."},{"id":69,"domain":"meta","title":"Towards a common conceptual space for metacognition in perception and memory","authors":"Mazancieux et al.","year":2023,"venue":"Nature Reviews Psychology","url":"https://link.springer.com/10.1038/s44159-023-00245-1","design":"서술 리뷰","finding":"강한 의미의 영역 일반 메타인지는 근거가 없고, 결정 과정이 지각과 기억 판단에 공통으로 작용한다는 점만 뚜렷하다.","strength":"중간","apply":"설명","feature":"확신도 판별력","use":"퍼즐 확신도 연습이 다른 과제로 옮겨 간다고 안내하지 않는다."},{"id":74,"domain":"meta","title":"The benefits of a metacognitive lesson on children's understanding of mathematical equivalence, arithmetic, and place value","authors":"Fyfe et al.","year":2022,"venue":"Journal of Educational Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10153571","design":"학급 무작위 실험 · 135명 · 2주 뒤 측정","finding":"풀이 전후 점검 질문을 넣은 수업이 정확도와 모니터링을 높였고, 가르치지 않은 문제로의 전이는 일관되지 않았다.","strength":"중간","apply":"제외","feature":"","use":"오답마다 성찰 질문을 붙이면 세트가 길어지고 전이 효과도 일관되지 않아 넣지 않았다."},{"id":67,"domain":"meta","title":"The Impact of Feedback on Perceptual Decision-Making and Metacognition: Reduction in Bias but No Change in Sensitivity","authors":"Haddara & Rahnev","year":2022,"venue":"Psychological Science","url":"https://rahnevlab.gatech.edu/documents/papers/Nadia_2022.pdf","design":"실험 2건 · 443명, 60명(7일 훈련) · 피드백 무작위 배정","finding":"정오답 피드백은 판단 편향과 확신도 보정은 개선했지만 메타인지 민감도(meta-d')는 7일 훈련 후에도 바꾸지 못했다.","strength":"강함","apply":"설명","feature":"확신도 보정표","use":"피드백으로 확신 보정은 기대할 수 있지만 메타인지 민감도가 오른다고 약속하지 않는다."},{"id":68,"domain":"meta","title":"Dissociating the Neural Correlates of Subjective Visibility from Those of Decision Confidence","authors":"Mazor et al.","year":2022,"venue":"The Journal of Neuroscience","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8944226","design":"탐색적 fMRI 재분석 · 35명","finding":"확신도를 맞추면 전두극 등의 신호는 사라지고 내측 전두피질만 남아, 시인 경험과 확신을 신경 수준에서 일부 구분했다.","strength":"약함","apply":"제외","feature":"","use":"신경영상 결과라 앱 기능의 근거로 쓰지 않았다."},{"id":12,"domain":"meta","title":"Metacognitive Improvement: Disentangling Adaptive Training From Experimental Confounds","authors":"Rouy et al.","year":2022,"venue":"Journal of Experimental Psychology: General","url":"https://doi.org/10.1037/xge0001185","design":"사전등록 개념 재현","finding":"실험의 혼입 요인을 바로잡자 메타인지 훈련 효과가 없다는 쪽의 증거가 나왔다.","strength":"논쟁 중","apply":"설명","feature":"확신도 판별력","use":"메타인지 훈련 효과가 사전등록 재현에서 확인되지 않았다고 연구 설명에 밝힌다."},{"id":66,"domain":"meta","title":"Understanding neural signals of post-decisional performance monitoring: An integrative review","authors":"Desender et al.","year":2021,"venue":"eLife","url":"https://elifesciences.org/articles/67556","design":"EEG·fMRI·단일 뉴런 연구 통합 리뷰와 시뮬레이션","finding":"오류 후 뇌파(Pe)는 선택 뒤에도 이어지는 증거 누적과 오류 인식, 확신도를 반영할 수 있으나 아직 해석이 열려 있다.","strength":"중간","apply":"제외","feature":"","use":"뇌파 신호를 쓰는 기능은 장비가 필요하고 해석도 열려 있어 넣지 않았다."},{"id":65,"domain":"meta","title":"Measuring metacognitive performance: type 1 performance dependence and test-retest reliability","authors":"Guggenmos","year":2021,"venue":"Neuroscience of Consciousness","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8633424","design":"시뮬레이션과 Confidence Database 재분석 · 6,912명(주 분석 1,757명)","finding":"메타인지 효율 지표는 과제 정확도의 영향을 완전히 벗어나지 못하고, 약 400회 미만의 시행에서는 재검사 신뢰도가 낮다.","strength":"강함","apply":"적용","feature":"확신도 판별력","use":"판별력은 확신도를 매긴 문제가 60개 이상일 때만 보여 주고, 수백 문제가 쌓이기 전에는 크게 흔들리는 참고값이라고 적는다."},{"id":63,"domain":"meta","title":"Is There a G Factor for Metacognition? Correlations in Retrospective Metacognitive Sensitivity Across Tasks","authors":"Mazancieux et al.","year":2020,"venue":"Journal of Experimental Psychology: General","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7397761","design":"개인차 연구 · 181명 · 과제 4개 × 40시행 · 위계 베이즈 meta-d′","finding":"과제 간 메타인지 효율이 중간 정도로만 상관해, 일부는 영역 일반적이나 영역 특수 요소도 남는다.","strength":"중간","apply":"설명","feature":"확신도 판별력","use":"판별력을 '일반 메타인지 능력'이라 부르지 않고 이 퍼즐 안의 점수로만 안내한다."},{"id":64,"domain":"meta","title":"The sources of metacognitive inefficiency","authors":"Shekhar & Rahnev","year":2020,"venue":"Trends in Cognitive Sciences","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8610081","design":"의견·리뷰 논문 · 자체 표본 없음","finding":"확신도가 정답을 덜 잘 예측하는 이유는 직전 시행의 영향, 각성, 선택 편향 등 여러 원천으로 나뉜다.","strength":"이론","apply":"설명","feature":"확신도 판별력","use":"확신도는 직전 결과나 피로 같은 여러 요인에 흔들리므로, 판별력이 떨어져도 능력 저하로 단정하지 않는다."},{"id":11,"domain":"meta","title":"Domain-general enhancements of metacognitive ability through adaptive training","authors":"Carpenter et al.","year":2019,"venue":"Journal of Experimental Psychology: General","url":"https://doi.org/10.1037/xge0000505","design":"훈련 실험","finding":"확신도 피드백 훈련 뒤 확신도의 정확성이 좋아지고 훈련하지 않은 과제로도 이어졌다.","strength":"논쟁 중","apply":"설명","feature":"확신도 판별력","use":"판별력 점수는 보여 주되 메타인지가 길러진다고 약속하지 않는다."},{"id":76,"domain":"meta","title":"Memory and truth: correcting errors with true feedback versus overwriting correct answers with errors","authors":"Metcalfe & Eich","year":2019,"venue":"Cognitive Research: Principles and Implications","url":"https://par.nsf.gov/servlets/purl/10309371","design":"실험 5건 · 각 학생 약 24~40명(총 약 150명)","finding":"확신한 오답은 올바른 피드백으로 더 잘 교정됐지만, 맞힌 답 뒤의 거짓 피드백은 그만큼 받아들여지지 않았다.","strength":"중간","apply":"적용","feature":"정답 검증","use":"확신 오류를 고치려면 정답이 확실해야 해서, 퍼즐 생성기를 따로 만든 풀이기로 수천 문제씩 검사한다."},{"id":13,"domain":"meta","title":"Are you sure about that? Eliciting confidence ratings may influence performance on Raven's progressive matrices","authors":"Double et al.","year":2017,"venue":"Thinking & Reasoning","url":"https://doi.org/10.1080/13546783.2017.1289121","design":"실험","finding":"확신도를 물으면 행렬 추론 점수가 올랐지만, 자신감이 낮은 사람은 오히려 나빠졌다.","strength":"중간","apply":"적용","feature":"자기 실험","use":"확신도 묻기가 나에게 득인지 해인지, 퍼즐 세트마다 무작위로 조건을 정해 잰다."},{"id":10,"domain":"meta","title":"The hypercorrection effect persists over a week, but high-confidence errors return","authors":"Butler et al.","year":2011,"venue":"Psychonomic Bulletin & Review","url":"https://doi.org/10.3758/s13423-011-0173-y","design":"1주 지연 실험","finding":"과잉수정은 일주일 뒤에도 보였지만, 고치지 못한 확신 오류는 다시 나오기 쉬웠다.","strength":"중간","apply":"적용","feature":"확신 오류 가중","use":"확신했는데 틀린 문제는 오답 1.5개로 쳐서 그 규칙이 다음 세트에도 더 자주 나오게 한다."},{"id":9,"domain":"meta","title":"Errors committed with high confidence are hypercorrected","authors":"Butterfield et al.","year":2001,"venue":"Journal of Experimental Psychology: Learning, Memory, and Cognition","url":"https://doi.org/10.1037/0278-7393.27.6.1491","design":"실험","finding":"높은 확신으로 틀린 답은 정답을 알려 준 뒤 오히려 더 잘 고쳐졌다(과잉수정 효과).","strength":"강함","apply":"적용","feature":"확신도 묻기","use":"답을 고른 뒤 확신도를 묻고, 확신했는데 틀린 문제를 결과 맨 위에 모은다."},{"id":90,"domain":"attn","title":"The Effects of Anticipating Metacognitive Judgments about Mind-Wandering","authors":"Safati & Smilek","year":2026,"venue":"Attention, Perception, & Psychophysics","url":"https://doi.org/10.3758/s13414-026-03228-5","design":"실험 2건 · 각 121명 · 질문 시점 예고 여부 비교","finding":"질문 시점을 미리 알면 딴생각 보고는 줄지만, 질문 직전 몇 시행의 수행이 오히려 나빠졌다.","strength":"약함","apply":"제외","feature":"","use":"질문 시점을 알면 직전 수행이 나빠질 수 있어, 딴생각 질문은 넣지 않았다."},{"id":82,"domain":"attn","title":"Too hard, too easy, or just right? The effects of context on effort and boredom aversion","authors":"Embrey et al.","year":2024,"venue":"Psychonomic Bulletin & Review","url":"https://link.springer.com/10.3758/s13423-024-02528-x","design":"참가자 내 실험 2건 · 온라인 49명, 실험실 51명","finding":"아무것도 안 하는 것보다는 어려운 과제를 택했지만, 쉬운 과제가 있으면 어려운 쪽을 피했다.","strength":"약함","apply":"적용","feature":"N 유지 선택","use":"N이 오를 때 '이 N 유지하기'를 골라 어려움을 스스로 조절할 수 있게 한다."},{"id":79,"domain":"attn","title":"Predicting attentional lapses using response time speed in continuous performance tasks","authors":"Shelat et al.","year":2024,"venue":"Frontiers in Cognition","url":"https://www.frontiersin.org/journals/cognition/articles/10.3389/fcogn.2024.1460349/full","design":"소규모 문헌 검토(미니 리뷰)","finding":"자기 평소보다 갑자기 빨라진 반응은 부주의의 신호일 수 있으나, 큰 표본 재현에서는 결과가 엇갈렸다.","strength":"논쟁 중","apply":"제외","feature":"","use":"반응시간으로 부주의를 판정하는 지표는 재현 결과가 엇갈려 넣지 않았다."},{"id":88,"domain":"attn","title":"The Neurobiology of Cognitive Fatigue and Its Influence on Effort-Based Choice","authors":"Steward & Chib","year":2024,"venue":"bioRxiv (preprint)","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11275777/","design":"fMRI · 28명 · 3-back으로 피로 유도 후 노력 선택 과제(심사 전 논문)","finding":"3-back으로 피로해진 뒤에는 보상이 커도 더 어려운 n-back 선택을 덜 받아들였고 섬엽 반응이 달라졌다.","strength":"약함","apply":"적용","feature":"N 유지 선택","use":"피로 뒤에는 어려운 선택을 피하게 된다는 결과에 따라, N 상승을 강제하지 않고 유지할 수 있게 했다. 심사 전 논문이다."},{"id":80,"domain":"attn","title":"Mind-wandering increases in frequency over time during task performance: An individual-participant meta-analytic review","authors":"Zanesco et al.","year":2024,"venue":"Psychological Bulletin","url":"https://scholars.uky.edu/en/publications/mind-wandering-increases-in-frequency-over-time-during-task-perfo/","design":"개별 참가자 메타분석 · 보고서 68편 · 1만 명 이상","finding":"과제를 하는 동안 딴생각은 시간이 갈수록 점점 늘어난다.","strength":"강함","apply":"적용","feature":"피로 안내","use":"블록을 짧게 두고, 세션 뒤쪽 블록 점수가 크게 떨어지면 딴생각이 늘었을 수 있다고 알린다."},{"id":86,"domain":"attn","title":"Does the Brain Drain Effect Really Exist? A Meta-Analysis","authors":"Böttger et al.","year":2023,"venue":"Behavioral Sciences","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10525686/","design":"메타분석 · 22편 · 효과 43개","finding":"스마트폰이 있기만 해도 인지 수행이 조금 떨어졌지만, 주의 과제에서는 유의하지 않았다.","strength":"논쟁 중","apply":"설명","feature":"시작 전 안내","use":"휴대폰을 치우라는 조언은 근거가 약해, 알림 끄기만 권한다."},{"id":85,"domain":"attn","title":"Effects of task interruptions caused by notifications from communication applications on strain and performance","authors":"Ohly & Bastin","year":2023,"venue":"Journal of Occupational Health","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10244611","design":"현장 실험 · 247명 · 하루 알림 끄기 대 평소","finding":"알림을 끄고 하루를 보내면 수행이 좋아지고 긴장이 줄었으나, 놓칠까 불안한 사람은 덜 이득을 봤다.","strength":"중간","apply":"적용","feature":"시작 전 안내","use":"세션 시작 카드에 휴대폰 알림을 끄라는 안내를 넣었다. 강요하지는 않는다."},{"id":83,"domain":"attn","title":"Testing locus coeruleus-norepinephrine accounts of working memory, attention control, and fluid intelligence","authors":"Robison et al.","year":2023,"venue":"Cognitive, Affective, & Behavioral Neuroscience","url":"https://link.springer.com/article/10.3758/s13415-023-01096-2","design":"여러 연구 종합 · 청소년과 성인 1,000명 이상 · 동공 측정","finding":"휴식 시 동공 크기 이론은 지지되지 않았고, 과제 중 동공 반응이 작업기억·주의 통제와 일관되게 연관됐다.","strength":"중간","apply":"제외","feature":"","use":"동공 측정은 별도 장비가 필요해 넣지 않았다."},{"id":77,"domain":"attn","title":"\"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance","authors":"Albulescu et al.","year":2022,"venue":"PLoS ONE","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/","design":"메타분석 · 보고서 19편, 표본 22개 · 2,335명","finding":"짧은 휴식은 활력을 조금 높이고 피로를 조금 줄이지만, 수행 향상은 통계적으로 확실하지 않았다.","strength":"중간","apply":"설명","feature":"세션 후 조용한 휴식","use":"휴식 안내에서는 활력과 피로 회복만 말하고, 점수가 오른다고 약속하지 않는다."},{"id":84,"domain":"attn","title":"Pupillometry and the vigilance decrement: Task-evoked but not baseline pupil measures reflect declining performance in visual vigilance tasks","authors":"Martin et al.","year":2022,"venue":"European Journal of Neuroscience","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9306885","design":"실험 2건 · 28명(30분 과제), 25명","finding":"시간이 지나면 과제 유발 동공 반응과 수행이 함께 줄었고, 기본 동공 크기는 수행과 일관되지 않았다.","strength":"약함","apply":"제외","feature":"","use":"동공 측정은 별도 장비가 필요해 넣지 않았다."},{"id":89,"domain":"attn","title":"A \"Goldilocks zone\" for mind-wandering reports? A secondary data analysis of how few thought probes are enough for reliable and valid measurement","authors":"Welhaf et al.","year":2022,"venue":"Behavior Research Methods","url":"https://link.springer.com/content/pdf/10.3758/s13428-021-01766-4.pdf","design":"기존 자료 2건 재분석 · 541명, 조건당 약 260명","finding":"과제당 딴생각 질문은 약 8번이면 14~20번과 거의 같은 신뢰도와 타당도를 보였다.","strength":"중간","apply":"제외","feature":"","use":"딴생각 질문은 블록을 끊고 점수에 영향을 줄 수 있어 넣지 않았다."},{"id":78,"domain":"attn","title":"A neuro-metabolic account of why daylong cognitive work alters the control of economic decisions","authors":"Wiehler et al.","year":2022,"venue":"Current Biology","url":"https://pubmed.ncbi.nlm.nih.gov/35961314/","design":"MRS 신경영상 실험 · 하루 종일 어려운 과제 대 쉬운 과제","finding":"하루 종일 어려운 인지 작업을 하면 전전두엽에 글루타메이트가 쌓이고, 노력이 필요한 선택을 피하게 된다.","strength":"중간","apply":"적용","feature":"피로 안내","use":"세션 중 정확도가 첫 블록보다 15%p 이상 떨어지면 쉬었다 하라고 알린다."},{"id":87,"domain":"attn","title":"A Multisite Preregistered Paradigmatic Test of the Ego-Depletion Effect","authors":"Vohs et al.","year":2021,"venue":"Psychological Science","url":"https://pubmed.ncbi.nlm.nih.gov/34520296/","design":"사전등록 다기관 연구 · 연구실 36곳 · 3,500명 이상","finding":"의지력이 소모된다는 자아고갈 효과는 분석에 따라 작거나 불분명하고, 확실히 입증되지도 부정되지도 않았다.","strength":"논쟁 중","apply":"설명","feature":"피로 안내","use":"'의지력이 바닥났다'는 설명을 쓰지 않고, 피로는 점수 변화로만 안내한다."},{"id":81,"domain":"attn","title":"Mind-Wandering Across the Age Gap: Age-Related Differences in Mind-Wandering Are Partially Attributable to Age-Related Differences in Motivation","authors":"Seli et al.","year":2020,"venue":"The Journals of Gerontology: Series B","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8363030","design":"온라인 실험 · 약 480명 · 보너스 유무 비교","finding":"성과에 따른 보너스가 동기를 높여 젊은 성인의 딴생각을 줄였다.","strength":"중간","apply":"설명","feature":"꾸준함 기록","use":"목표와 연속 기록이 집중에 도움이 될 수 있지만 이 앱에서 검증되지 않았다고 본다."},{"id":19,"domain":"sleep","title":"Should we all just take 10? A meta-analysis of wakeful rest","authors":"Parra et al.","year":2026,"venue":"Psychonomic Bulletin & Review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12808189/","design":"메타분석 · 51편","finding":"각성 휴식의 효과는 환자와 노인에서 컸지만 건강한 젊은 성인에서는 훨씬 작았다.","strength":"중간","apply":"설명","feature":"세션 후 조용한 휴식","use":"건강한 젊은 성인에게는 효과가 작을 수 있다고 앱에 밝힌다."},{"id":95,"domain":"sleep","title":"Chronotype and synchrony effects in human cognitive performance: a systematic review","authors":"Chauhan et al.","year":2025,"venue":"Chronobiology International","url":"https://researchinnovation.kingston.ac.uk/en/publications/chronotype-and-synchrony-effects-in-human-cognitive-performance-a/","design":"체계적 문헌고찰 · 65편","finding":"아침형·저녁형 자체의 효과는 대부분 없었고, 자신의 최적 시간대에서 더 잘하는 동조 효과는 성인 연구의 약 절반에서 나타났다.","strength":"논쟁 중","apply":"적용","feature":"시간대별 내 기록","use":"시간대별로 내 평소와 비교한 점수를 보여 주고, '최적 시간'을 정해 주지는 않는다."},{"id":98,"domain":"sleep","title":"Micro-offline gains do not reflect offline learning during early motor skill acquisition in humans","authors":"Das et al.","year":2025,"venue":"Proceedings of the National Academy of Sciences","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12595466/","design":"행동 실험 5건 · 총 631명","finding":"짧은 휴식 뒤의 속도 향상은 금방 사라지는 수행 효과일 뿐 학습이 아니며, 쉬어도 장기적 실력 이득은 없었다.","strength":"논쟁 중","apply":"설명","feature":"세션 후 조용한 휴식","use":"휴식이 실력을 높인다고 말하지 않는다."},{"id":97,"domain":"sleep","title":"Daily fluctuations in sleep duration and quality affect next-day processing speed performance in young and older adults: an intensive longitudinal everyday life study over 21 days","authors":"Schwarz et al.","year":2025,"venue":"Sleep","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12795734/","design":"21일 집중 종단 연구 · 활동기록계와 일지 · 성인 319명 분석","finding":"자기 평소보다 짧게 자거나 수면의 질이 나쁜 다음 날 처리 속도가 떨어졌지만, 사람 간 수면 차이는 상관이 없었다.","strength":"중간","apply":"적용","feature":"컨디션 체크","use":"세션 전에 지난밤 잠을 기록하고, 사람 간 비교가 아니라 내 평소와 비교한 차이를 보여 준다."},{"id":18,"domain":"sleep","title":"Effects of wakeful rest on memory consolidation: A systematic review and meta-analysis","authors":"Weng et al.","year":2025,"venue":"Psychonomic Bulletin & Review","url":"https://doi.org/10.3758/s13423-025-02665-x","design":"메타분석","finding":"학습 직후 각성 휴식의 기억 효과는 g = 0.45였고 일주일 뒤에도 일부 남았다.","strength":"중간","apply":"적용","feature":"세션 후 조용한 휴식","use":"휴식 길이를 1·5·10분 중에서 고르게 한다. 연구의 휴식은 대개 10분 안팎이었다."},{"id":104,"domain":"sleep","title":"Electronic Screen Use and Sleep Duration and Timing in Adults","authors":"Zhong et al.","year":2025,"venue":"JAMA Network Open","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11950897/","design":"횡단 코호트 분석 · 미국 성인 122,058명","finding":"잠자기 전 매일 화면을 쓰면 평일 수면이 약 8분 줄고 수면의 질이 나쁜 비율이 높았으며 저녁형에서 더 강했다.","strength":"중간","apply":"적용","feature":"늦은 밤 안내","use":"같은 안내에서 관련이 작다는 점을 그대로 전하고, 사용을 막지 않는다."},{"id":103,"domain":"sleep","title":"Electronic Media Use and Sleep Quality: Updated Systematic Review and Meta-Analysis","authors":"Han et al.","year":2024,"venue":"Journal of Medical Internet Research","url":"https://www.jmir.org/2024/1/e48356","design":"메타분석 · 55편 · 41,716명","finding":"전자기기 사용은 수면의 질 저하와 약한 상관(r=0.28)이 있었고 문제적 사용은 더 강했으나 인과는 알 수 없다.","strength":"중간","apply":"적용","feature":"늦은 밤 안내","use":"밤 11시~새벽 5시에 세션을 시작하면 늦은 화면 사용과 수면의 관련을 짧게 알린다. 상관 연구라 막지는 않는다."},{"id":92,"domain":"sleep","title":"Impact of one night sleep restriction on sleepiness and cognitive function: A systematic review and meta-analysis","authors":"Wüst et al.","year":2024,"venue":"Sleep Medicine Reviews","url":"https://doi.org/10.1016/j.smrv.2024.101940","design":"체계적 문헌고찰과 메타분석 · 44편 · 건강한 성인 1,087명","finding":"하룻밤 수면 제한은 졸림과 주의 저하는 늘렸지만 작업기억과 억제 통제에는 뚜렷한 영향이 없었다.","strength":"중간","apply":"설명","feature":"컨디션 체크","use":"잠을 덜 잔 날 점수가 반드시 떨어진다고 말하지 않는다."},{"id":102,"domain":"sleep","title":"Time of Day Preferences and Daily Temporal Consistency for Predicting the Sustained Use of a Commercial Meditation App: Longitudinal Observational Study","authors":"Berardi et al.","year":2023,"venue":"Journal of Medical Internet Research","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10131734/","design":"종단 관찰 연구 · 앱 사용자 약 1만 4,900명 · 세션 899,071회","finding":"아침 이용이 꾸준한 사용과 관련됐고, 같은 시각에 쓰는 일관성은 단기 유지에는 좋았으나 장기 유지에는 오히려 불리했다.","strength":"약함","apply":"설명","feature":"실천 계획","use":"앱은 알림을 보내지 않고, 시간을 정할지는 실천 계획에서 스스로 정하게 한다."},{"id":94,"domain":"sleep","title":"Influence of mid-afternoon nap duration and sleep parameters on memory encoding, mood, processing speed, and vigilance","authors":"Leong et al.","year":2023,"venue":"Sleep","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10091091","design":"참가자 내 교차 실험 · 젊은 성인 32명 · 수면다원검사로 확인","finding":"10~60분 낮잠 중 30분 낮잠만 기억 부호화를 높였고, 모든 낮잠이 기분을 좋게 하고 졸림을 줄였다.","strength":"약함","apply":"제외","feature":"","use":"표본이 작아 특정 길이의 낮잠을 권하지 않았다."},{"id":96,"domain":"sleep","title":"Diurnal variation in variables related to cognitive performance: a systematic review","authors":"Munnilari et al.","year":2023,"venue":"Sleep and Breathing","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10955027/","design":"체계적 문헌고찰 · 11편 · 건강한 성인 남성 151명","finding":"하루 중 시간대에 따라 수행이 달라지지만 과제마다 방향이 달랐고, 통제가 엄격한 연구는 하나도 없었다.","strength":"약함","apply":"설명","feature":"시간대별 내 기록","use":"'아침이 최고' 같은 일반 문구를 쓰지 않는다."},{"id":101,"domain":"sleep","title":"Rule abstraction is facilitated by auditory cueing in REM sleep","authors":"Pereira et al.","year":2023,"venue":"Journal of Neuroscience","url":"https://orca.cardiff.ac.uk/id/eprint/153975/","design":"수면 중 표적 기억 재활성화 · 27명","finding":"수면 중 소리 단서를 REM에서 주면 규칙 추상화 문제 성적이 일주일 뒤 좋아졌지만 서파수면 단서는 효과가 없었다.","strength":"약함","apply":"제외","feature":"","use":"수면 중 소리 단서는 앱에서 할 수 없고 표본이 작아 넣지 않았다."},{"id":100,"domain":"sleep","title":"Consolidation of human skill linked to waking hippocampo-neocortical replay","authors":"Buch et al.","year":2021,"venue":"Cell Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8259719","design":"MEG 연구 · 성인 약 30명 · 손가락 순서 과제","finding":"연습 사이 짧은 휴식 중 뇌에서 훈련한 순서가 빠르게 재생되었고 그 정도가 개인의 향상 폭과 관련됐지만 인과는 불명확하다.","strength":"약함","apply":"설명","feature":"세션 후 조용한 휴식","use":"휴식 중 재생 활동은 인과가 불분명한 가설로만 소개한다."},{"id":93,"domain":"sleep","title":"Effects of a Short Daytime Nap on the Cognitive Performance: A Systematic Review and Meta-Analysis","authors":"Dutheil et al.","year":2021,"venue":"International Journal of Environmental Research and Public Health","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8507757/","design":"체계적 문헌고찰과 메타분석 · 11편 · 381명","finding":"짧은 낮잠 뒤 인지 수행이 약간 좋아졌고(효과 0.18) 특히 각성도에 효과가 컸으며, 연구 대부분은 실험실 연구였다.","strength":"중간","apply":"제외","feature":"","use":"효과가 작고 실험실 연구 위주라 낮잠 안내는 넣지 않았다."},{"id":91,"domain":"sleep","title":"Sleep Deprivation and Memory: Meta-Analytic Reviews of Studies on Sleep Deprivation Before and After Learning","authors":"Newbury et al.","year":2021,"venue":"Psychological Bulletin","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8893218/","design":"메타분석 · 학습 후 박탈 45편(1,616명), 학습 전 박탈 31편(927명)","finding":"학습 전후에 잠을 못 자면 기억이 나빠지며, 학습 전 박탈의 영향이 더 크지만 출판 편향과 낮은 검정력이 있다.","strength":"강함","apply":"설명","feature":"컨디션 체크","use":"수면 부족이 기억을 떨어뜨린다는 근거로 수면을 기록하되, 출판 편향 가능성이 있다고 본다."},{"id":99,"domain":"sleep","title":"Mechanisms of offline motor learning at a microscale of seconds in large-scale crowdsourced data","authors":"Bönstrup et al.","year":2020,"venue":"npj Science of Learning","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7272649","design":"온라인 실험 4건 · 누적 951명","finding":"초기 운동 기술 향상이 연습 중보다 몇 초의 짧은 휴식 중에 주로 생겼고 피로 해소만으로는 설명되지 않는다고 보고했다.","strength":"논쟁 중","apply":"제외","feature":"","use":"짧은 휴식 중에 학습이 일어난다는 주장은 이후 반박 연구가 있어 쓰지 않았다."},{"id":17,"domain":"sleep","title":"Resting states and memory consolidation: A preregistered replication and meta-analysis","authors":"Humiston et al.","year":2019,"venue":"Scientific Reports","url":"https://doi.org/10.1038/s41598-019-56033-6","design":"사전등록 재현과 메타분석","finding":"재현 실험에서는 휴식 효과가 유의하지 않았고, 10개 연구 메타분석에서는 휴식이 단어 기억을 중간 정도 높였다(d = 0.38).","strength":"중간","apply":"적용","feature":"세션 후 조용한 휴식","use":"세션 뒤 눈을 감고 쉬는 휴식을 선택 사항으로 둔다."},{"id":106,"domain":"body","title":"Effects of acute exercise on cognitive function: A meta-review of 30 systematic reviews with meta-analyses","authors":"Chang et al.","year":2025,"venue":"Psychological Bulletin","url":"https://pubmed.ncbi.nlm.nih.gov/39883421/","design":"메타 리뷰 · 메타분석 30편 · 연구 383편 · 18,347명","finding":"급성 운동의 인지 효과는 작은 편에서 중간 정도이고, 강도·시간·종류보다 운동 직후에 측정할수록 컸다.","strength":"강함","apply":"적용","feature":"컨디션 체크","use":"운동 직후에 효과가 가장 컸다는 결과에 맞춰 '최근 1시간 안' 운동 여부를 묻는다. 일시적 효과다."},{"id":105,"domain":"body","title":"A systematic review and Bayesian meta-analysis provide evidence for an effect of acute physical activity on cognition in young adults","authors":"Garrett et al.","year":2024,"venue":"Communications Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11358546","design":"체계적 문헌고찰과 베이즈 메타분석 · 113편 · 약 4,390명","finding":"한 번의 운동은 인지에 작은 효과(g≈0.13)를 주며, 작업기억은 g≈0.22로 조금 더 컸고 정확도보다 반응속도에 효과가 있었다.","strength":"중간","apply":"적용","feature":"컨디션 체크","use":"최근 1시간 안에 운동했는지 기록해 내 점수와 비교한다. 효과가 작고 출판 편향이 있어 운동을 권하지는 않는다."},{"id":118,"domain":"body","title":"Safety, tolerability, and efficacy estimate of evoked gamma oscillation in mild to moderate Alzheimer's disease","authors":"Hajós et al.","year":2024,"venue":"Frontiers in Neurology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10957179","design":"가짜 자극 대조 무작위 시험 · 76명 · 6개월 · 40Hz 빛·소리","finding":"40Hz 빛·소리 자극은 알츠하이머 환자에서 주요 평가변수가 위약과 같았고 이차 지표만 탐색적으로 나아졌다.","strength":"약함","apply":"제외","feature":"","use":"40Hz 빛·소리는 건강한 성인 근거가 없고 광과민 위험도 있어 넣지 않았다."},{"id":117,"domain":"body","title":"A meta-analysis of the effects of transcranial direct current stimulation combined with cognitive training on working memory in healthy older adults","authors":"Lv et al.","year":2024,"venue":"Frontiers in Aging Neuroscience","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11456488","design":"메타분석 · 무작위 대조 시험 6편 · 노인 323명","finding":"훈련에 tDCS를 더하면 작업기억이 조금 나아졌지만 연구가 6편뿐이고 조건이 제각각이며 노인 대상이었다.","strength":"약함","apply":"제외","feature":"","use":"뇌 자극은 장비와 안전 문제가 있고 근거도 부족해 다루지 않는다."},{"id":107,"domain":"body","title":"The effects of acute exercise on long-term episodic memory: a systematic review and meta-analysis","authors":"Qazi et al.","year":2024,"venue":"Frontiers in Cognition","url":"https://www.frontiersin.org/articles/10.3389/fcogn.2024.1367569","design":"메타분석 · 실험 42건(대부분 질이 낮거나 보통)","finding":"운동은 학습 전이나 직후에 하면 기억이 조금 나아졌지만, 학습 도중에는 효과가 없었고 기억 유형마다 달랐다.","strength":"약함","apply":"설명","feature":"컨디션 체크","use":"운동 시점에 따른 차이는 근거가 약해 앱이 시점을 권하지 않는다."},{"id":112,"domain":"body","title":"Nasal inhalation does not improve memory of visual repetitions","authors":"Thunell et al.","year":2024,"venue":"Psychophysiology","url":"https://pubmed.ncbi.nlm.nih.gov/38747502/","design":"실험 2건 · 72명, 142명(두 번째는 사전등록)","finding":"코로 숨 쉴 때 들숨 시점에 자극을 보여도 시각 기억은 좋아지지 않았고, 첫 실험의 단서도 재현되지 않았다.","strength":"중간","apply":"제외","feature":"","use":"들숨에 맞춰 문제를 내는 기능은 효과가 재현되지 않아 넣지 않았다."},{"id":109,"domain":"body","title":"Mindfulness enhances cognitive functioning: a meta-analysis of 111 randomized controlled trials","authors":"Zainal & Newman","year":2024,"venue":"Health Psychology Review","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10902202","design":"무작위 대조 시험 111편 메타분석 · 9,538명","finding":"마음챙김 프로그램은 작업기억 정확도를 작게~중간 정도 높였지만 속도와 일화기억에는 효과가 없었다.","strength":"중간","apply":"설명","feature":"세션 후 조용한 휴식","use":"몇 주짜리 마음챙김 프로그램의 결과라 하루 휴식의 효과로 말하지 않는다."},{"id":16,"domain":"body","title":"Brief structured respiration practices enhance mood and reduce physiological arousal","authors":"Balban et al.","year":2023,"venue":"Cell Reports Medicine","url":"https://doi.org/10.1016/j.xcrm.2022.100895","design":"원격 무작위 대조 시험 · 108명","finding":"하루 5분씩 한 달, 주기적 한숨이 마음챙김 명상보다 기분 개선과 호흡수 감소가 컸다.","strength":"중간","apply":"적용","feature":"준비 호흡","use":"준비 호흡에 주기적 한숨을 넣되 인지 향상 효과는 주장하지 않는다."},{"id":110,"domain":"body","title":"Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials","authors":"Fincham et al.","year":2023,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/","design":"사전등록 메타분석 · 무작위 대조 시험 보고서 26편","finding":"호흡 훈련은 스트레스(g≈-0.35)와 불안·우울을 소폭 줄였지만 대부분 연구의 편향 위험이 중간 수준이다.","strength":"중간","apply":"설명","feature":"준비 호흡","use":"준비 호흡은 긴장 완화용으로 소개하고, 작업기억을 높인다고 말하지 않는다."},{"id":116,"domain":"body","title":"Binaural beats to entrain the brain? A systematic review of the effects of binaural beat stimulation on brain oscillatory activity, and the implications for psychological research and intervention","authors":"Ingendoh et al.","year":2023,"venue":"PLOS ONE","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10198548/","design":"체계적 문헌고찰 · 14편","finding":"바이노럴 비트가 뇌파를 맞춘다는 근거는 일관되지 않았고, 5편은 지지, 8편은 반대 결과였다.","strength":"약함","apply":"제외","feature":"","use":"바이노럴 비트는 근거가 엇갈려 넣지 않았다."},{"id":114,"domain":"body","title":"Brain activity during a working memory task after daily caffeine intake and caffeine withdrawal: a randomized double-blind placebo-controlled trial","authors":"Lin et al.","year":2023,"venue":"Scientific Reports","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9849460","design":"이중 맹검 교차 무작위 대조 시험 · 젊은 남성 20명 · fMRI 중 n-back","finding":"매일 카페인을 섭취하거나 끊은 뒤 3-back 오류가 늘었지만 대상이 젊은 남성 20명뿐이라 일반화가 어렵다.","strength":"약함","apply":"제외","feature":"","use":"표본이 작아 카페인 기록은 넣지 않았다."},{"id":115,"domain":"body","title":"Measuring affect and complex working memory in natural and urban environments","authors":"Scott et al.","year":2023,"venue":"Frontiers in Psychology","url":"https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1039334/full","design":"무작위 대조 시험 · 100명 · 30분 자연 대 도시 산책","finding":"30분 산책 뒤 기분은 좋아졌지만 자연과 도시 환경 사이에 작업기억 차이는 없었다.","strength":"약함","apply":"설명","feature":"세션 후 조용한 휴식","use":"자연 산책이 집중을 회복한다고 말하지 않는다."},{"id":113,"domain":"body","title":"Should We Turn off the Music? Music with Lyrics Interferes with Cognitive Tasks","authors":"Souza & Barbosa","year":2023,"venue":"Journal of Cognition","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10162369/","design":"참가자 내 온라인 실험 · 과제당 약 106~123명","finding":"가사 있는 음악은 언어·시각 기억과 독해를 조금 떨어뜨렸고 가사 없는 음악은 도움도 방해도 뚜렷하지 않았다.","strength":"중간","apply":"적용","feature":"시작 전 안내","use":"세션 시작 카드에 가사 있는 음악을 끄라는 안내를 넣고, 효과음은 꺼진 상태가 기본이다."},{"id":108,"domain":"body","title":"Effects of exercise interventions on cognitive functions in healthy populations: A systematic review and meta-analysis","authors":"Zhang et al.","year":2023,"venue":"Ageing Research Reviews","url":"https://pubmed.ncbi.nlm.nih.gov/37924980/","design":"무작위 대조 시험 54편 메타분석 · 건강한 사람","finding":"꾸준한 운동은 건강한 사람의 인지 전반을 높였고, 유산소는 전반 인지에, 근력운동은 실행기능에 더 유리했다.","strength":"중간","apply":"제외","feature":"","use":"장기 운동 습관 기록은 넣지 않았다. 앱은 직전 운동 여부만 묻는다."},{"id":111,"domain":"body","title":"Respiratory sinus arrhythmia during biofeedback is linked to persistent improvements in attention, short-term memory, and positive self-referential episodic memory","authors":"Bögge et al.","year":2022,"venue":"Frontiers in Neuroscience","url":"https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9514056/","design":"맹검 무작위 대조 시험 · 22명 · HRV 바이오피드백 6회","finding":"HRV 바이오피드백 6회 뒤 주의, 청각 단기기억, 긍정 단어 회상이 좋아졌으나 표본이 22명으로 매우 작다.","strength":"약함","apply":"설명","feature":"준비 호흡","use":"22명 연구라 호흡 뒤 작업기억 점수가 오른다는 문구를 쓰지 않는다."},{"id":120,"domain":"motiv","title":"Gamified feedback in adaptive retrieval practice: Points and progress-bars enhance motivation but not learning","authors":"van den Broek et al.","year":2026,"venue":"Computers in Human Behavior","url":"https://research-portal.uu.nl/ws/portalfiles/portal/277804433/1-s2.0-S0747563225003097-main.pdf","design":"온라인 실험 · 2×2 혼합 설계 · 베이즈 분석 · 166명(지연 검사 152명)","finding":"점수와 진행 막대는 유능감·노력 의욕을 높였으나 정확도와 지연 회상에는 차이가 없었다.","strength":"중간","apply":"설명","feature":"꾸준함 기록","use":"진행 막대는 동기를 위해 두되 학습 효과의 근거로 내세우지 않는다."},{"id":130,"domain":"motiv","title":"States of epistemic curiosity interfere with memory for incidental scholastic facts","authors":"Keller et al.","year":2024,"venue":"npj Science of Learning","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10948872/","design":"온라인 참가자 간 실험 · 239명","finding":"호기심이 높은 상태 직후에 나온 무관한 사실은 오히려 더 잘 기억나지 않았다.","strength":"약함","apply":"제외","feature":"","use":"호기심 효과를 앱 설명에 쓰지 않았다."},{"id":124,"domain":"motiv","title":"Time to Form a Habit: A Systematic Review and Meta-Analysis of Health Behaviour Habit Formation and Its Determinants","authors":"Singh et al.","year":2024,"venue":"Healthcare (Basel)","url":"https://pubmed.ncbi.nlm.nih.gov/39685110/","design":"체계적 문헌고찰과 메타분석 · 20편 · 2,601명","finding":"습관은 대략 두 달이면 시작되지만 개인차가 4~335일로 크고, 아침 실천과 스스로 고른 행동이 더 강했다.","strength":"중간","apply":"적용","feature":"실천 계획","use":"'21일이면 습관' 같은 문구 대신 평균 두 달 안팎에 개인차가 크다고 안내하고, 언제 어디서 할지 직접 정하게 한다."},{"id":131,"domain":"motiv","title":"Evidence for the Beneficial Effect of Reward on Working Memory: A Meta-Analytic Study","authors":"Wang et al.","year":2024,"venue":"Journal of Intelligence","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11433210/","design":"메타분석 · 논문 39편, 표본 55개","finding":"보상을 걸면 작업기억 수행이 크게 좋아졌고(d≈0.93), 비금전 보상이 금전 보상보다 효과가 컸다.","strength":"중간","apply":"설명","feature":"꾸준함 기록","use":"보상으로 올라간 점수를 실력 향상으로 오해하지 않도록 금전·점수 보상을 넣지 않았다."},{"id":125,"domain":"motiv","title":"Digital Behavior Change Intervention Designs for Habit Formation: Systematic Review","authors":"Zhu et al.","year":2024,"venue":"Journal of Medical Internet Research","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11161714","design":"체계적 문헌고찰 · 41편","finding":"디지털 습관 개입은 자기 점검, 목표 설정, 알림이 중심이며 대부분 단기 연구라 장기 근거가 부족하다.","strength":"약함","apply":"적용","feature":"실천 계획","use":"알림이 없는 대신 시작 시점을 정하는 한 줄 계획을 적게 했다."},{"id":127,"domain":"motiv","title":"On or Off Track: How (Broken) Streaks Affect Consumer Decisions","authors":"Barasch & Silverman","year":2023,"venue":"Journal of Consumer Research","url":"https://www.colorado.edu/business/news/2023/04/20/research-streaks-marketing-tech-barasch","design":"언어 학습 앱 현장 자료(2차 서술, 표본 크기 미확인)","finding":"연속 기록이 끊기면 사용자가 활동 자체를 그만두거나 다른 것으로 옮겨가는 경향이 있었다.","strength":"중간","apply":"적용","feature":"꾸준함 기록","use":"연속일과 함께 '최근 7일 중 며칠' 했는지를 보여 줘, 연속이 끊겨도 쌓인 기록이 보이게 했다."},{"id":121,"domain":"motiv","title":"Examining the effectiveness of gamification as a tool promoting teaching and learning in educational settings: a meta-analysis","authors":"Li et al.","year":2023,"venue":"Frontiers in Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10591086/","design":"메타분석 · 41편 · 표본 49개","finding":"교실 학습에서 게임화 효과는 컸지만 연구 간 편차가 매우 크고 설계 방식에 따라 달랐다.","strength":"논쟁 중","apply":"제외","feature":"","use":"교실 연구라 성인 개인 훈련에 옮기지 않았고, 게임 요소는 넣지 않았다."},{"id":128,"domain":"motiv","title":"Do growth mindset interventions impact students' academic achievement? A systematic review and meta-analysis with recommendations for best practices","authors":"Macnamara & Burgoyne","year":2023,"venue":"Psychological Bulletin","url":"https://pubmed.ncbi.nlm.nih.gov/36326645/","design":"체계적 문헌고찰과 메타분석 · 63편 · 97,672명","finding":"성장 마인드셋 개입의 성취 효과는 거의 0에 가까웠고 설계 결함과 편향의 흔적이 있었다.","strength":"강함","apply":"제외","feature":"","use":"성장 마인드셋 개입은 효과가 거의 없어 그런 문구를 넣지 않았다."},{"id":123,"domain":"motiv","title":"Behaviour Change Techniques in Computerized Cognitive Training for Cognitively Healthy Older Adults: A Systematic Review","authors":"Peeters et al.","year":2023,"venue":"Neuropsychology Review","url":"https://link.springer.com/article/10.1007/s11065-022-09537-4","design":"무작위 대조 시험 90편 체계적 문헌고찰 · 순응도 자료 52편","finding":"행동 자기 점검 기법을 쓴 훈련이 순응도가 높았고, 어떤 기법도 훈련 효과와는 연관되지 않았다.","strength":"중간","apply":"설명","feature":"꾸준함 기록","use":"일일 목표, 연속일, 기록 차트는 꾸준함을 돕는 자기 점검 도구로만 본다."},{"id":122,"domain":"motiv","title":"Comparing the effectiveness of badges and leaderboards on academic performance and motivation of students in fully versus partially gamified online physics classes","authors":"Balci et al.","year":2022,"venue":"Education and Information Technologies","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8916940","design":"무작위 실험 2건 · 102명, 88명","finding":"배지와 순위표는 성적에 유의한 영향이 없었고, 학생들은 동기부여가 된다고 느꼈다.","strength":"중간","apply":"제외","feature":"","use":"배지와 순위표는 성적에 영향이 없어 넣지 않았다."},{"id":129,"domain":"motiv","title":"Humans monitor learning progress in curiosity-driven exploration","authors":"Ten et al.","year":2021,"venue":"Nature Communications","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8514490/","design":"온라인 자유 선택 실험 · 382명 분석","finding":"사람들은 정답률만이 아니라 최근의 향상 정도를 보고 활동을 고르며, 향상에 민감한 사람이 더 잘 배웠다.","strength":"중간","apply":"적용","feature":"최근 2주 변화","use":"기록에 현재 수준뿐 아니라 최근 2주 동안의 레벨 변화를 보여 준다."},{"id":126,"domain":"motiv","title":"A Meta-Analysis of the Effects of Mental Contrasting With Implementation Intentions on Goal Attainment","authors":"Wang et al.","year":2021,"venue":"Frontiers in Psychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892","design":"메타분석 · 24편 · 15,907명","finding":"목표와 장애물을 대비하고 '만약 ~면 ~한다' 계획을 세우면 목표 달성이 소폭 늘지만 출판 편향 보정 후 더 작다.","strength":"중간","apply":"적용","feature":"실천 계획","use":"언제 어디서 할지 한 줄 계획을 적어 두게 한다. 출판 편향을 보정하면 효과는 작다."},{"id":132,"domain":"motiv","title":"Give People What They Want, Feedback: Older Adult Perceptions on Cognitive Training Features to Increase Engagement","authors":"Roque & Harrell","year":2020,"venue":"Innovation in Aging","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7742787/","design":"기능 선호 설문 · 노인 100명(학회 초록)","finding":"고령 참여자는 인지 수행 피드백을 가장 선호했고 난이도 조절이 그다음이었다.","strength":"약함","apply":"설명","feature":"난이도 자동 조절","use":"점수 보상보다 수행 피드백과 난이도 자동 조절을 강조한 구성의 배경으로 본다."},{"id":119,"domain":"motiv","title":"The Effects of Gamification on Computerized Cognitive Training: Systematic Review and Meta-Analysis","authors":"Vermeir et al.","year":2020,"venue":"JMIR Serious Games","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7445616","design":"체계적 문헌고찰 49편 · 무작위 대조 시험 9편 메타분석","finding":"게임화는 훈련의 재미와 몰입은 높였지만 인지 수행 향상은 통계적으로 확인되지 않았다.","strength":"중간","apply":"설명","feature":"꾸준함 기록","use":"게임 요소를 늘려도 인지 효과가 커지지 않는다고 보고, 점수·보상 장치를 더하지 않았다."},{"id":139,"domain":"measure","title":"N-of-1 trials in clinical research: Methodological foundations, statistical approaches and implementation challenges","authors":"De Carvalho et al.","year":2025,"venue":"British Journal of Clinical Pharmacology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC12930012/","design":"N-of-1 방법 서술 리뷰","finding":"시계열의 자기상관과 추세가 단순 t검정을 왜곡할 수 있어 ARIMA, 베이즈, 비중첩 지표 같은 대안이 필요하다.","strength":"중간","apply":"적용","feature":"자기 실험","use":"단순 평균 차이에 더해 세트 순서의 추세를 뺀 차이와 무작위 순열 검정 결과를 함께 보여 준다."},{"id":136,"domain":"measure","title":"Test-Retest Reliability and Reliable Change on the NIH Toolbox Cognition Battery","authors":"Karr et al.","year":2024,"venue":"Archives of Clinical Neuropsychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC11345114","design":"재검사 연구 · 성인 138명 · 약 1주 간격","finding":"1주 간격 재검사에서 신뢰변화 기준을 제시했고, 여러 검사 중 하나쯤은 우연히 변해 보이는 일이 흔했다.","strength":"중간","apply":"적용","feature":"전이 점검","use":"한 번의 변화는 우연일 수 있다고 보고, 숫자 폭 1자리 안팎의 차이는 평소 오르내림으로 안내한다."},{"id":142,"domain":"measure","title":"Dissociable Contributions of Goal-Relevant Evidence and Goal-Irrelevant Familiarity to Individual and Developmental Differences in Conflict Recognition","authors":"Weigard et al.","year":2024,"venue":"Cognitive Science","url":"https://doi.org/10.1111/cogs.70019","design":"n-back 자료 계산 모델링 · ABCD 표본(기저 약 8,800명)","finding":"루어 시행 반응에는 친숙성 의존이 섞여 있고, 목표 관련 증거 지표가 신뢰도와 타당도 모두 가장 높았다.","strength":"중간","apply":"설명","feature":"기록 해석","use":"미끼 오경보율을 단독 능력 지표로 쓰지 않고, 시행이 적어 여러 블록을 보고 판단하라고 적는다."},{"id":138,"domain":"measure","title":"Evidence and reporting standards in N-of-1 medical studies: a systematic review","authors":"Batley et al.","year":2023,"venue":"Translational Psychiatry","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10354076/","design":"체계적 문헌고찰 · N-of-1 연구 115편(2013~2022)","finding":"N-of-1 연구 115편 중 4편만 모든 증거 기준을 충족했고 대부분 효과 크기와 신뢰구간을 보고하지 않았다.","strength":"강함","apply":"적용","feature":"자기 실험","use":"효과 크기와 95% 구간을 보여 주고, 이어서 푼 세트의 자기상관과 기대 효과 한계를 적는다. 원자료 내보내기는 아직 없다."},{"id":137,"domain":"measure","title":"Ultra-brief Assessment of Working Memory Capacity: Ambulatory Assessment Study Using Smartphones","authors":"Hakun et al.","year":2023,"venue":"JMIR Formative Research","url":"https://formative.jmir.org/2023/1/e40188","design":"연구 3건 · 스마트폰 복합폭 과제 · 젊은 성인 132/39/102명","finding":"짧은 스마트폰 복합폭 과제도 2~3회 측정이면 개인 간 추정은 믿을 만하지만 개인 내 변화 신뢰도는 낮았다.","strength":"중간","apply":"적용","feature":"전이 점검","use":"숫자 폭을 주기적으로 재고, 개인 내 변화는 지난 기록의 평균과 비교해 본다."},{"id":140,"domain":"measure","title":"Testing delayed, gradual, and temporary treatment effects in randomized single-case experiments: A general response function framework","authors":"Manolov & Onghena","year":2023,"venue":"Behavior Research Methods","url":"https://doi.org/10.3758/s13428-023-02230-1","design":"방법 논문 · 무작위화 검정 틀(검정력 시뮬레이션 없음)","finding":"무작위 배정에 기반한 순열검정으로 지연되거나 점진적인 효과도 검정할 수 있으나 검정력은 아직 검증되지 않았다.","strength":"약함","apply":"적용","feature":"자기 실험","use":"무작위 배정에 맞춘 순열 검정 p값을 보조 지표로 보여 준다. 검정력은 검증되지 않았다."},{"id":134,"domain":"measure","title":"Improving the reliability of cognitive task measures: A narrative review","authors":"Zorowitz & Niv","year":2023,"venue":"Biological Psychiatry: Cognitive Neuroscience and Neuroimaging","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC10440239","design":"서술 리뷰·방법 논문","finding":"시행 수를 늘리고 천장·바닥을 피하며 차이 점수를 조심하고 신뢰도를 항상 보고하는 것이 신뢰도를 높인다.","strength":"중간","apply":"설명","feature":"기록 해석","use":"기록 화면에 점수가 들쭉날쭉할 수 있다는 한계를 적는다."},{"id":135,"domain":"measure","title":"Cognition Test Battery: Adjusting for Practice and Stimulus Set Effects for Varying Administration Intervals in High Performing Individuals","authors":"Basner et al.","year":2020,"venue":"Journal of Clinical and Experimental Neuropsychology","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7375457","design":"반복 측정 연구 · 건강한 성인 46명 · 검사판 15개","finding":"반복 측정에서 두 번째 이후에도 연습 효과가 이어졌고 자극 세트별 난이도 차이가 있어 보정 계수가 필요하다.","strength":"중간","apply":"적용","feature":"전이 점검","use":"처음 두세 번은 과제에 익숙해지며 오르기 쉽다고 알리고, 점검은 2주 간격으로 권한다."},{"id":141,"domain":"measure","title":"How experimental procedures influence estimates of metacognitive ability","authors":"Rahnev & Fleming","year":2019,"venue":"Neuroscience of Consciousness","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC6556214","design":"계단식 난이도 연구 재분석 · 31명","finding":"난이도를 계단식으로 바꾸면 메타인지 지표가 부풀려지고, 난이도 변동이 클수록 왜곡도 컸다.","strength":"중간","apply":"적용","feature":"확신도 판별력","use":"레벨이 오르내리는 퍼즐에서 판별력을 레벨별로 따로 계산해 평균한다."},{"id":20,"domain":"measure","title":"The Eighty Five Percent Rule for optimal learning","authors":"Wilson et al.","year":2019,"venue":"Nature Communications","url":"https://doi.org/10.1038/s41467-019-12552-4","design":"이론과 시뮬레이션","finding":"이진 분류를 배우는 학습 모델에서 정답률 약 85%로 연습할 때 학습이 가장 빨랐다.","strength":"이론","apply":"설명","feature":"난이도 자동 조절","use":"정확도 85% 이상이면 N을 올리는 기준의 이론적 배경으로 소개한다. 사람에게 꼭 맞는 수치라는 근거는 아니다."},{"id":133,"domain":"measure","title":"The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences","authors":"Hedge et al.","year":2018,"venue":"Behavior Research Methods","url":"https://pmc.ncbi.nlm.nih.gov/articles/PMC5990556","design":"재검사 연구 · 고전 과제 7개 · 표본 3개(약 40~104명)","finding":"집단 효과는 안정적인 과제도 개인 간 편차가 작아 재검사 신뢰도가 낮고, 차이 점수는 특히 더 낮다.","strength":"강함","apply":"적용","feature":"기록 해석","use":"한 블록 점수보다 여러 블록의 흐름을 보라고 적고, 미끼 비율처럼 시행이 적은 지표는 여러 블록을 보고 판단하라고 알린다."}]/*END_RESEARCH_DATA*/;
+  const LIB_DOMAINS = { wm: '작업기억 훈련', rel: '관계 추론·추상화', learn: '학습과학', meta: '메타인지', attn: '주의·피로', sleep: '수면·휴식', body: '운동·호흡·스트레스', motiv: '동기·습관', measure: '측정·자기 실험' };
+  const LIB_APPLY = { '적용': '기능에 반영', '설명': '설명에 반영', '제외': '반영하지 않음' };
+  const lib = { domain: 'all', apply: 'all' };
+  function libChips(wrapId, items, key) {
+    const wrap = $(wrapId);
+    wrap.innerHTML = '';
+    items.forEach(function (it) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = it.label;
+      b.setAttribute('aria-pressed', lib[key] === it.value ? 'true' : 'false');
+      b.addEventListener('click', function () { lib[key] = it.value; renderLib(); });
+      wrap.appendChild(b);
+    });
+  }
+  function libEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function renderLib() {
+    const all = RESEARCH;
+    const count = function (f) { return all.filter(f).length; };
+    $('libCount').textContent = '연구 목록 · ' + all.length + '편';
+    $('libSummary').textContent = Object.keys(LIB_APPLY).map(function (k) { return LIB_APPLY[k] + ' ' + count(function (r) { return r.apply === k; }) + '편'; }).join(' · ') +
+      ' · 최근 연구(2020년 이후) ' + count(function (r) { return r.year >= 2020; }) + '편';
+    libChips('libDomains', [{ value: 'all', label: '전체 분야' }].concat(Object.keys(LIB_DOMAINS).filter(function (d) {
+      return all.some(function (r) { return r.domain === d; });
+    }).map(function (d) { return { value: d, label: LIB_DOMAINS[d] + ' ' + count(function (r) { return r.domain === d; }) }; })), 'domain');
+    libChips('libApply', [{ value: 'all', label: '반영 여부 모두' }].concat(Object.keys(LIB_APPLY).map(function (k) { return { value: k, label: LIB_APPLY[k] }; })), 'apply');
+    const list = $('libList');
+    list.innerHTML = '';
+    all.filter(function (r) { return (lib.domain === 'all' || r.domain === lib.domain) && (lib.apply === 'all' || r.apply === lib.apply); })
+      .forEach(function (r) {
+        const li = document.createElement('li');
+        const linked = /^https:\/\//.test(r.url || '');
+        const t = libEl(linked ? 'a' : 'p', 'ttl', r.title);
+        if (linked) { t.href = r.url; t.target = '_blank'; t.rel = 'noopener'; }
+        li.appendChild(t);
+        li.appendChild(libEl('p', 'meta', [r.authors, r.year, r.venue, r.design].filter(Boolean).join(' · ')));
+        li.appendChild(libEl('p', 'find', r.finding));
+        li.appendChild(libEl('p', 'use', (r.feature ? '앱: ' + r.feature + ' — ' : '') + r.use));
+        const tags = libEl('div', 'tags');
+        tags.appendChild(libEl('span', 'tag' + (r.apply === '적용' ? ' on' : ''), LIB_APPLY[r.apply] || r.apply));
+        tags.appendChild(libEl('span', 'tag', '근거 ' + r.strength));
+        if (LIB_DOMAINS[r.domain]) tags.appendChild(libEl('span', 'tag', LIB_DOMAINS[r.domain]));
+        li.appendChild(tags);
+        list.appendChild(li);
+      });
+  }
+  function openLib() {
+    renderLib();
+    showScreen('Lib');
+  }
+
+  /* ---------- transfer check: backward digit span ---------- */
+  const SPAN_DAYS = 14;
+  const SPAN_EXP = ['낮을 것', '비슷할 것', '조금 나을 것', '많이 나을 것'];
+  function renderSpanCard() {
+    const t = store.transfer;
+    let txt;
+    if (!t.length) {
+      txt = '아직 기록이 없습니다. 이 앱에서 연습하지 않는 과제로, 연습한 실력이 다른 과제로 옮겨 가는지 가늠합니다. 처음에 한 번 재 두고 2주마다 한 번이면 충분합니다.';
+    } else {
+      const last = t[t.length - 1];
+      const left = Math.ceil((last.ts + SPAN_DAYS * 86400000 - Date.now()) / 86400000);
+      txt = '최근 ' + last.span + '자리 (' + new Date(last.ts).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }) + ') · ' + t.length + '회 기록 · ' +
+        (left > 0 ? '다음 점검은 ' + left + '일 뒤를 권합니다. 더 자주 하면 과제에 익숙해진 효과가 섞입니다.' : '다시 잴 때가 됐습니다.');
+    }
+    $('spanStatus').textContent = txt;
+  }
+  function openSpan() {
+    clearTimeout(state.spanTimer);
+    state.span = null;
+    setRadio('spanExp', 1);
+    const first = !store.transfer.length;
+    $('spanExpBox').hidden = first;
+    $('spanNote').textContent = (first
+      ? '처음 잰 값이 나중에 비교할 기준점이 됩니다.'
+      : '기대만으로도 점수가 달라질 수 있다는 연구가 있어 예상을 함께 기록합니다.') + ' 처음 두세 번은 과제에 익숙해지면서 오르는 경우가 많습니다.';
+    $('spanIntro').hidden = false;
+    $('spanStage').hidden = true;
+    $('spanProg').textContent = '전이 점검';
+    showScreen('Span');
+  }
+  function spanStart() {
+    state.span = { exp: store.transfer.length ? Number(getVal('spanExp')) : null, st: { len: SPAN_START, trial: 0, anyOk: false, best: 0 }, seq: [], entry: [], input: false, trials: 0 };
+    $('spanIntro').hidden = true;
+    $('spanStage').hidden = false;
+    spanTrial();
+  }
+  function spanPadEnabled(on) {
+    Array.prototype.forEach.call(document.querySelectorAll('#spanPad button'), function (b) { b.disabled = !on; });
+    if (on) $('spanOk').disabled = state.span.entry.length !== state.span.seq.length;
+  }
+  function paintSpanEntry() {
+    const sp = state.span;
+    const slots = [];
+    for (let i = 0; i < sp.seq.length; i++) slots.push(i < sp.entry.length ? String(sp.entry[i]) : '·');
+    $('spanEntry').textContent = sp.input ? slots.join(' ') : '';
+    if (sp.input) $('spanOk').disabled = sp.entry.length !== sp.seq.length;
+  }
+  function spanTrial() {
+    const sp = state.span;
+    sp.seq = spanSeq(sp.st.len, Math.random);
+    sp.entry = [];
+    sp.input = false;
+    $('spanProg').textContent = sp.st.len + '자리 · ' + (sp.st.trial + 1) + ' / 2';
+    $('spanMsg').textContent = '숫자 ' + sp.st.len + '개를 외우세요.';
+    $('spanShow').textContent = '';
+    paintSpanEntry();
+    spanPadEnabled(false);
+    let i = 0;
+    const step = function () {
+      if (!state.span || state.span !== sp) return;
+      if (i >= sp.seq.length) {
+        $('spanShow').textContent = '?';
+        $('spanMsg').textContent = '마지막 숫자부터 거꾸로 누르세요.';
+        sp.input = true;
+        paintSpanEntry();
+        spanPadEnabled(true);
+        return;
+      }
+      $('spanShow').textContent = String(sp.seq[i]);
+      state.spanTimer = setTimeout(function () {
+        $('spanShow').textContent = '';
+        i++;
+        state.spanTimer = setTimeout(step, 250);
+      }, 850);
+    };
+    state.spanTimer = setTimeout(step, 700);
+  }
+  function spanKey(d) {
+    const sp = state.span;
+    if (!sp || !sp.input) return;
+    if (d === 'del') sp.entry.pop();
+    else if (d === 'ok') { if (sp.entry.length === sp.seq.length) spanSubmit(); return; }
+    else if (sp.entry.length < sp.seq.length) sp.entry.push(Number(d));
+    paintSpanEntry();
+  }
+  function spanSubmit() {
+    const sp = state.span;
+    sp.input = false;
+    spanPadEnabled(false);
+    const want = sp.seq.slice().reverse();
+    const ok = want.every(function (x, i) { return sp.entry[i] === x; });
+    sp.trials++;
+    $('spanMsg').textContent = ok ? '맞았습니다.' : '틀렸습니다. 정답은 ' + want.join(' ') + '입니다.';
+    const nx = spanNext(sp.st, ok);
+    state.spanTimer = setTimeout(function () {
+      if (state.span !== sp) return;
+      if (nx.done) finishSpan(nx.span);
+      else { sp.st = nx; spanTrial(); }
+    }, ok ? 900 : 1600);
+  }
+  function finishSpan(span) {
+    const sp = state.span;
+    const prev = store.transfer.slice();
+    store.transfer.push({ ts: Date.now(), span: span, exp: sp.exp });
+    if (store.transfer.length > 100) store.transfer = store.transfer.slice(-100);
+    saveStore();
+    state.span = null;
+    $('btnHold').hidden = true;
+    $('resHint').hidden = true;
+    $('resKind').textContent = '전이 점검 결과';
+    $('resAcc').textContent = span + '자리';
+    $('resSub').textContent = '거꾸로 숫자 폭 · 전이 점검 ' + (prev.length + 1) + '회째';
+    const body = $('resBody');
+    body.innerHTML = '';
+    const hist = document.createElement('p');
+    hist.className = 'hint';
+    hist.textContent = '기록: ' + prev.concat([{ span: span }]).slice(-8).map(function (r) { return r.span; }).join(' → ') + '자리' +
+      (sp.exp === null ? '' : ' · 시작 전 예상: 지난번보다 ' + SPAN_EXP[sp.exp]);
+    body.appendChild(hist);
+    let advice;
+    if (!prev.length) {
+      advice = '첫 기록입니다. 처음 두세 번은 과제에 익숙해지면서 오르는 경우가 많아서, 세 번째 점검부터를 기준으로 보세요. 2주쯤 뒤에 다시 재 보세요.';
+    } else {
+      const base = prev.slice(-3);
+      const mean = base.reduce(function (a, r) { return a + r.span; }, 0) / base.length;
+      const d = span - mean;
+      advice = '지난 ' + base.length + '번 평균 ' + (Math.round(mean * 10) / 10) + '자리와 비교해 ' + (d > 0 ? '+' : (d < 0 ? '−' : '±')) + Math.abs(Math.round(d * 10) / 10) + '자리입니다. ';
+      advice += Math.abs(d) < 1.5
+        ? '1자리 안팎의 차이는 같은 사람도 날마다 흔히 오르내리는 범위입니다.'
+        : '차이가 크지만 한 번의 결과는 우연일 수 있습니다. 다음 점검에서도 같은 방향이면 그때 의미를 두세요.';
+      if (prev.length < 2) advice += ' 아직 과제에 익숙해지는 단계라 오른 것은 연습 효과일 수 있습니다.';
+      advice += ' 기대가 클수록 점수가 오르기도 해서 예상과 함께 보세요.';
+    }
+    $('resAdvice').textContent = advice;
+    state.session = null;
+    $('sessProg').hidden = true;
+    $('btnNext').textContent = '확인';
+    state.onNext = function () { showScreen('Start'); renderSpanCard(); renderRecords(); };
+    showScreen('Result');
+  }
+  function quitSpan() {
+    clearTimeout(state.spanTimer);
+    state.span = null;
+    showScreen('Start');
+    renderSpanCard();
+  }
+
   /* ---------- events ---------- */
   $('btnStart').addEventListener('click', function () { state.session = null; startBlock(); });
+  $('btnSpan').addEventListener('click', openSpan);
+  $('btnSpanStart').addEventListener('click', spanStart);
+  $('btnSpanQuit').addEventListener('click', quitSpan);
+  Array.prototype.forEach.call(document.querySelectorAll('#spanPad button'), function (b) {
+    b.addEventListener('click', function () { spanKey(b.getAttribute('data-d')); });
+  });
+  $('btnCheckGo').addEventListener('click', function () {
+    state.cond = [Number(getVal('cSleep')), Number(getVal('cTired')), Number(getVal('cEx'))];
+    proceedSession();
+  });
+  $('btnCheckSkip').addEventListener('click', function () { state.cond = null; proceedSession(); });
+  $('btnReveal').addEventListener('click', revealOptions);
+  $('planText').addEventListener('input', function () { store.plan = $('planText').value.slice(0, 60); saveStore(); });
   $('btnSession').addEventListener('click', startSession);
   $('btnPuzzle').addEventListener('click', function () { state.session = null; startPuzzleSet(); });
   $('btnBreathSkip').addEventListener('click', endBreath);
   $('btnRestSkip').addEventListener('click', function () { clearTimeout(state.restTimer); endSession(); });
+  $('btnLib').addEventListener('click', openLib);
+  $('btnLibBack').addEventListener('click', function () { showScreen('Start'); });
   Array.prototype.forEach.call(document.querySelectorAll('#pzConf button[data-c]'), function (b) {
     b.addEventListener('click', function () { onConfidence(Number(b.getAttribute('data-c'))); });
   });
   // Options outside the block form: save at once and refresh the session plan.
   function onLabChange() { readSettings(); renderToday(); }
-  ['optBreath', 'optRest', 'optConf', 'optExp', 'optLure'].forEach(function (id) { $(id).addEventListener('change', onLabChange); });
+  ['optBreath', 'optRest', 'optConf', 'optExp', 'optLure', 'optCond', 'optThink'].forEach(function (id) { $(id).addEventListener('change', onLabChange); });
   Array.prototype.forEach.call(document.querySelectorAll('input[name="bpat"], input[name="blen"], input[name="rlen"]'), function (el) {
     el.addEventListener('change', onLabChange);
   });
@@ -2745,6 +3495,13 @@ function planSession(history, levels, pzLevel) {
   $('btnHome').addEventListener('click', function () { state.session = null; renderRecords(); showScreen('Start'); });
   $('btnNext').addEventListener('click', function () { if (state.onNext) state.onNext(); });
   document.addEventListener('keydown', function (e) {
+    if (state.span && state.span.input && !$('screenSpan').hidden) {
+      const key = e.key || '';
+      if (key.length === 1 && key >= '1' && key <= '9') { e.preventDefault(); spanKey(key); }
+      else if (key === 'Backspace') { e.preventDefault(); spanKey('del'); }
+      else if (key === 'Enter') { e.preventDefault(); spanKey('ok'); }
+      return;
+    }
     if (!state.running || state.paused) return;
     const k = e.key ? e.key.toLowerCase() : '';
     const n = state.channels.length;
@@ -2773,6 +3530,8 @@ function planSession(history, levels, pzLevel) {
   applySaved();
   applyAutoLevel();
   updateDescriptions();
+  $('planText').value = store.plan;
+  renderSpanCard();
 })();
 </script>
 <script src="sw-register.js"></script>
