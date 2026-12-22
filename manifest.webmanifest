@@ -1,7 +1,7 @@
 {
   "name": "관계형 N-Back",
   "short_name": "N-Back",
-  "description": "숫자 사이의 변화량이나 공간 이동을 N번 전과 비교하는 관계형 n-back 연습 도구",
+  "description": "판단, 논리, 추정, 설명을 단원별로 익히는 사고력 커리큘럼과 관계형 n-back 연습 도구",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
